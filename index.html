@@ -8,7 +8,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Quitt">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="quitt-180.png">
+<link rel="apple-touch-startup-image" href="splash/1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash/750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+
 <link rel="manifest" href="manifest.webmanifest">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap">
@@ -2048,7 +2061,7 @@ const lerp=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const eIO=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,eO=t=>1-Math.pow(1-t,3);
 const box0=g('quitt'),PH=g('qph'),hero=g('qhero'),menu=g('qmenu'),orbs=g('qorbs');
 const T_HIT=1000,T_FLOW=1700,T_DONE=2600;
-const C=[224,352],EL=[140,268],ER=[376,168],LL=Math.hypot(84,84),LR=Math.hypot(152,184);
+const P=[256,282],C=[224,352],EL=[140,268],ER=[376,168],LL=Math.hypot(84,84),LR=Math.hypot(152,184);
 let W,H,S,yStart;
 function layout(){
   W=PH.clientWidth;H=PH.clientHeight;if(!W||!H)return;S=Math.min(W*.64,270);const sh=S/1.2,wh=S*.19,top=g('qsafe').offsetHeight;
@@ -2070,8 +2083,8 @@ const hide=(...els)=>els.forEach(e=>{e.setAttribute('r',0);e.setAttribute('rx',0
 function frame(t){
   bx=[1e9,1e9,-1e9,-1e9];
   if(t<T_HIT){
-    const f=t/T_HIT,q=f*f,y=lerp(yStart,C[1]-4,q),st=q;
-    const xa=lerp(C[0]-70,C[0]-16,f),xb=lerp(C[0]+70,C[0]+16,f);
+    const f=t/T_HIT,q=f*f,y=lerp(yStart,P[1]-4,q),st=q;
+    const xa=lerp(P[0]-70,P[0]-16,f),xb=lerp(P[0]+70,P[0]+16,f);
     A(dA,{cx:xa,cy:y,rx:30*(1-.22*st),ry:30*(1+.55*st)});A(dB,{cx:xb,cy:y,rx:30*(1-.22*st),ry:30*(1+.55*st)});
     A(tA,{cx:xa,cy:y-44*st,r:12*st});A(tB,{cx:xb,cy:y-44*st,r:12*st});
     bb(xa,y,34+44*st);bb(xb,y,34+44*st);
@@ -2079,14 +2092,14 @@ function frame(t){
   }else{
     hide(tA,tB);
     const s=t-T_HIT,p=cl((t-T_FLOW)/(T_DONE-T_FLOW)),fl=eIO(p);
-    const sp=-Math.exp(-s/300)*Math.cos(s/85),r=36*(1-eIO(cl(p*1.7))),sep=lerp(16,10,eO(cl(s/500))),w=1+.5*sp,h=1-.5*sp,cy=C[1]+(1-h)*14;
-    A(dA,{cx:C[0]-sep,cy,rx:r*w,ry:r*h});A(dB,{cx:C[0]+sep,cy,rx:r*w,ry:r*h});bb(C[0],cy,36*1.6+sep);
+    const sp=-Math.exp(-s/300)*Math.cos(s/85),r=36*(1-eIO(cl(p*1.7))),sep=lerp(16,10,eO(cl(s/500))),w=1+.5*sp,h=1-.5*sp,mv=eIO(cl((t-(T_HIT+350))/(T_FLOW-T_HIT-350))),mx=lerp(P[0],C[0],mv),my=lerp(P[1],C[1],mv),cy=my+(1-h)*14;
+    A(dA,{cx:mx-sep,cy,rx:r*w,ry:r*h});A(dB,{cx:mx+sep,cy,rx:r*w,ry:r*h});bb(mx,cy,36*1.6+sep);
     if(t>=T_FLOW){
       const fL=eO(cl(p*1.12)),fR=fl,xl=lerp(C[0],EL[0],fL),yl=lerp(C[1],EL[1],fL),xr=lerp(C[0],ER[0],fR),yr=lerp(C[1],ER[1],fR);
       A(aL,{'stroke-dashoffset':LL*(1-fL),'stroke-width':52});A(aR,{'stroke-dashoffset':LR*(1-fR),'stroke-width':52});
       const hb=lerp(31,26,p);A(hL,{cx:xl,cy:yl,r:hb});A(hR,{cx:xr,cy:yr,r:hb});bb(xl,yl,hb);bb(xr,yr,hb);
     }else{A(aL,{'stroke-width':0});A(aR,{'stroke-width':0});hide(hL,hR);}
-    SPL.forEach(d=>{const a=s/1000;if(a<d.life){const x=C[0]+d.vx*a,y=C[1]-10+d.vy*a+600*a*a;A(d.el,{cx:x,cy:y,r:d.r*(1-Math.pow(a/d.life,2))});bb(x,y,d.r);}else d.el.setAttribute('r',0);});
+    SPL.forEach(d=>{const a=s/1000;if(a<d.life){const x=P[0]+d.vx*a,y=P[1]-10+d.vy*a+600*a*a;A(d.el,{cx:x,cy:y,r:d.r*(1-Math.pow(a/d.life,2))});bb(x,y,d.r);}else d.el.setAttribute('r',0);});
   }
   const m=30;A(goo,{x:bx[0]-m,y:bx[1]-m,width:bx[2]-bx[0]+2*m,height:bx[3]-bx[1]+2*m});
 }
