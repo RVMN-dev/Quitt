@@ -50,6 +50,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;transi
 button:active{transform:scale(.93)}
 button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn.done,.btn.done:active{background:#22222a;color:#6d6d78;pointer-events:none;box-shadow:none}
 .btn{background:var(--acc);color:var(--bg);font-weight:600;border-radius:99px;padding:14px 22px}
 .btn.ghost{background:var(--card);color:var(--fg);border:1px solid var(--line)}
 .btn.small{padding:8px 14px;font-size:14px}
@@ -1092,6 +1093,23 @@ const spitOk=(r,t)=>r.people[t.from].splid&&r.people[t.to].splid&&inSpit(r.peopl
 function splidText(r){
   return r.transfers.filter(t=>spitOk(r,t)).map(t=>({payer:r.people[t.to].name,for:r.people[t.from].name,amount:t.amount,title:'Klause '+new Date(r.date+'T12:00').toLocaleDateString('de-DE'),id:'kl-'+r.date+'-'+r.people[t.to].name+'-'+r.people[t.from].name+'-'+t.amount}));
 }
+/* Rückmeldung: Haken zeichnet sich, wird zum Beleg und fliegt zu Sp\it */
+function spitFly(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const tg=document.querySelector('[data-q=home]'),tr=tg?tg.getBoundingClientRect():null,W=innerWidth,H=innerHeight,z=124;
+  const o=document.createElement('div');o.style.cssText='position:absolute;inset:0;z-index:90;pointer-events:none;overflow:hidden';
+  o.innerHTML='<div style="position:absolute;left:'+(W/2-z/2)+'px;top:'+(H*.42-z/2)+'px;width:'+z+'px;height:'+z+'px;border-radius:50%;background:linear-gradient(135deg,#FF6D29,#C50337);box-shadow:0 0 50px rgba(197,3,55,.7),inset 0 1px 0 rgba(255,255,255,.4)"><svg viewBox="0 0 100 100" width="'+z+'" height="'+z+'" style="position:absolute;inset:0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path class="c" d="M29 52L44 67L72 33" stroke-dasharray="80" stroke-dashoffset="80"/><g class="r" opacity="0" stroke-width="5"><path d="M32 22h36v56l-6-4-6 4-6-4-6 4-6-4-6 4z"/><path d="M41 38h18M41 50h18M41 62h10"/></g></svg></div>';
+  document.body.appendChild(o);const b=o.firstChild,c=o.querySelector('.c'),r=o.querySelector('.r');
+  const ex={fill:'forwards',easing:'cubic-bezier(.4,0,.2,1)'};
+  b.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.7},{transform:'scale(1)',opacity:1}],{duration:380,easing:'ease-out',fill:'forwards'});
+  c.animate([{strokeDashoffset:80},{strokeDashoffset:0}],{duration:420,delay:260,...ex});
+  c.animate([{opacity:1},{opacity:0}],{duration:200,delay:1000,...ex});
+  r.animate([{opacity:0,transform:'scale(.7)',transformOrigin:'50px 50px'},{opacity:1,transform:'none',transformOrigin:'50px 50px'}],{duration:260,delay:1000,...ex});
+  const dx=tr?tr.left+tr.width/2-W/2:W*.3,dy=tr?tr.top+tr.height/2-H*.42:-H*.4;
+  const f=b.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(.22)`,opacity:.9,offset:.85},{transform:`translate(${dx}px,${dy}px) scale(.1)`,opacity:0}],{duration:620,delay:1350,easing:'cubic-bezier(.5,0,.7,.4)',fill:'forwards'});
+  if(tg)tg.animate([{transform:'scale(1)'},{transform:'scale(1.12)',offset:.4},{transform:'scale(1)'}],{duration:450,delay:1850,easing:'ease-out'});
+  f.finished.then(()=>o.remove(),()=>o.remove());
+}
 const spitDone=r=>{const l=splidText(r);return l.length>0&&l.every(x=>SPDATA.entries.some(e=>e.id===x.id));};
 function renderSheet(first){
   let el=$('#sheet'); if(!sheet){el&&el.remove();return;}
@@ -1102,7 +1120,7 @@ function renderSheet(first){
     h='<h1>In Sp\\it eintragen</h1>';
     if(r.people.filter(p=>p.splid).length<2) h+='<div class="note">An diesem Abend sind weniger als zwei Personen aus der Sp\\it-Gruppe markiert. Markieren kannst du sie unter „Namen und Sp\\it-Gruppe verwalten“.</div>';
     else if(!list.length) h+='<p>Zwischen den Mitgliedern eurer Sp\\it-Gruppe ist nichts offen.</p>';
-    else h+=(spitDone(r)?'<div class="note">Diese Rechnung ist schon in Sp\\it eingetragen.</div>':'<p class="mute">Das wird in Sp\\it eingetragen:</p>')+'<div class="stack">'+list.map(x=>`<div class="card"><div class="row"><span class="mute">Titel</span><b>${x.title}</b></div><div class="row"><span class="mute">Bezahlt von</span><b>${esc(x.payer)}</b></div><div class="row"><span class="mute">Für</span><b>nur ${esc(x.for)}</b></div><div class="row"><span class="mute">Betrag</span><b class="amount num acc">${eur(x.amount)}</b></div></div>`).join('')+'</div>'+(spitDone(r)?'':'<button class="btn wide" style="margin-top:12px" data-a="spitadd">In Sp\\it eintragen</button>')+'<button class="btn ghost wide" style="margin-top:8px" data-a="copy">Text kopieren</button><div id="copyout" class="mute" style="white-space:pre-wrap;user-select:text;margin-top:8px"></div>';
+    else h+=(spitDone(r)?'':'<p class="mute">Das wird in Sp\\it eingetragen:</p>')+'<div class="stack">'+list.map(x=>`<div class="card"><div class="row"><span class="mute">Titel</span><b>${x.title}</b></div><div class="row"><span class="mute">Bezahlt von</span><b>${esc(x.payer)}</b></div><div class="row"><span class="mute">Für</span><b>nur ${esc(x.for)}</b></div><div class="row"><span class="mute">Betrag</span><b class="amount num acc">${eur(x.amount)}</b></div></div>`).join('')+'</div>'+(spitDone(r)?'<button class="btn wide done" style="margin-top:12px" disabled>✓ In Sp\\it eingetragen</button>':'<button class="btn wide" style="margin-top:12px" data-a="spitadd">In Sp\\it eintragen</button>')+'<button class="btn ghost wide" style="margin-top:8px" data-a="copy">Text kopieren</button><div id="copyout" class="mute" style="white-space:pre-wrap;user-select:text;margin-top:8px"></div>';
     if(others.length) h+='<h2>Direkt begleichen</h2><div class="stack">'+others.map(t=>`<div class="card row"><span class="grow">${esc(r.people[t.from].name)} an ${esc(r.people[t.to].name)}</span><b class="num">${eur(t.amount)}</b></div>`).join('')+'</div>';
   }else{
     h=`<h1>Namen</h1><p class="mute">Markier die Mitglieder eurer Sp\\it-Gruppe (${S.meta.people.filter(p=>p.splid).length} markiert).</p><div class="stack">`+sortedPeople().map(p=>`<div class="card row" data-row="${p.id}"><b class="grow">${esc(p.name)}</b><button class="chip" data-a="splidflag" data-id="${p.id}" aria-pressed="${!!p.splid}">Sp\\it</button>${p.stamm?'<span class="tag">Stamm</span>':`<button class="link" data-a="delperson" data-id="${p.id}">${armed==='p'+p.id?'Sicher?':'Löschen'}</button>`}</div>`).join('')+'</div>';
@@ -1192,7 +1210,7 @@ document.addEventListener('click',e=>{
     const rec=sheet.rec,go=()=>{
       const l=splidText(rec).filter(x=>!SPDATA.entries.some(e=>e.id===x.id));if(!l.length){renderSheet();return;}
       const t0=Date.now();l.forEach((x,i)=>SPDATA.entries.push({id:x.id,type:'a',title:x.title,date:rec.date,ts:t0+i,payer:x.payer,amount:x.amount,shares:{[x.for]:x.amount}}));
-      spSave();renderSheet();};
+      spSave();renderSheet();spitFly();};
     Q.need('s',go);return;}
   if(a==='close'){sheet=null;armed='';}
   if(a==='copy'){
