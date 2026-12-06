@@ -582,6 +582,9 @@ body{position:relative!important;inset:auto!important;margin:0;height:100vh;heig
 #app{position:absolute!important;inset:0!important;height:auto!important}
 #quitt{position:absolute;inset:0}
 #gate,#spgate,.qcurt{position:absolute!important}
+
+#qmenu{touch-action:none}
+#quitt{will-change:transform,opacity}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="qhg" gradientUnits="userSpaceOnUse" x1="110" y1="420" x2="410" y2="90"><stop offset="0" stop-color="#FF6D29"/><stop offset="1" stop-color="#C50337"/></linearGradient></defs></svg>
 <div id="quitt">
@@ -2132,18 +2135,32 @@ addEventListener('resize',layout);
 /* Karten: Druck-Feedback, Haken neigt sich zur Seite */
 const lean=a=>PH.style.setProperty('--lean',a==='k'?'-9deg':a==='s'?'9deg':'0deg');
 const press=a=>{menu.dataset.p=a;lean(a);};
-document.querySelectorAll('[data-qgo]').forEach(b=>{const a=b.dataset.qgo;
-  b.addEventListener('pointerdown',()=>{if(ready&&!busy)press(a);});
-  const up=()=>{if(!busy){menu.dataset.p='';lean('');}};
-  b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);
-  b.addEventListener('click',()=>{if(!ready||busy)return;press(a);choose(a);});});
+/* Finger/Maus: Karte unter dem Finger leuchtet und wird größer, beim Weiterziehen wechselt es, beim Loslassen auf einer Karte öffnet sie sich */
+let down=false;
+const cardAt=(x,y)=>{const e=document.elementFromPoint(x,y),b=e&&e.closest&&e.closest('[data-qgo]');return b?b.dataset.qgo:'';};
+const upd=e=>{const a=cardAt(e.clientX,e.clientY);if(a)press(a);else{menu.dataset.p='';lean('');}};
+menu.addEventListener('pointerdown',e=>{if(!ready||busy)return;const t=e.target;if(t.hasPointerCapture&&t.hasPointerCapture(e.pointerId))t.releasePointerCapture(e.pointerId);down=true;upd(e);});
+document.addEventListener('pointermove',e=>{if(!ready||busy||box0.hidden)return;if(down||(e.pointerType==='mouse'&&e.buttons===0))upd(e);});
+const endP=e=>{if(!down)return;down=false;if(busy)return;const a=cardAt(e.clientX,e.clientY);if(e.type==='pointerup'&&a&&ready){press(a);choose(a);}else{menu.dataset.p='';lean('');}};
+document.addEventListener('pointerup',endP);document.addEventListener('pointercancel',endP);
+document.querySelectorAll('[data-qgo]').forEach(b=>b.addEventListener('click',()=>{if(!ready||busy)return;press(b.dataset.qgo);choose(b.dataset.qgo);}));
 /* Code fehlt? Erst abfragen, dann rein */
 function need(a,go,cancel=()=>{}){
   if(a==='k'){if(root)return go();gate('',{ok:go,back:cancel});}
   else{if(SPS.root)return go();spGate(SPS.state==='gesperrt'?'Der Sp\\it-Code passt nicht mehr.':'',go,cancel);}
 }
 const release=()=>{busy=false;menu.dataset.p='';lean('');};
-function choose(a){busy=true;need(a,()=>curtain(a==='s',()=>{swapMode(a==='s');box0.hidden=true;},release),release);}
+function choose(a){busy=true;need(a,()=>openApp(a==='s'),release);}
+/* Menü -> App: das Menü zoomt sanft weg, die App wächst darunter heran */
+function openApp(sp){
+  swapMode(sp);stagger();
+  if(qR()){box0.hidden=true;setBg(sp?'#02060E':'#161316');release();return;}
+  const ease='cubic-bezier(.3,.7,.2,1)';
+  g('app').animate([{transform:'scale(.93)'},{transform:'none'}],{duration:700,easing:ease});
+  const nav=document.querySelector('nav');if(nav)nav.animate([{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'none'}],{duration:560,delay:220,easing:ease,fill:'backwards'});
+  const an=box0.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.12)'}],{duration:560,easing:'cubic-bezier(.45,0,.55,1)',fill:'forwards'});
+  an.finished.then(()=>{box0.hidden=true;an.cancel();setBg(sp?'#02060E':'#161316');release();});
+}
 /* Vorhang in der Farbe der neuen Seite wischt rein, darunter wird getauscht */
 let wiping=false;
 function curtain(toSp,swap,done){
@@ -2162,10 +2179,12 @@ function curtain(toSp,swap,done){
 }
 const setBg=c=>{document.documentElement.style.background=c;const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',c);};
 function home(){
-  setBg('#08080c');
   if(typeof closePop==='function')closePop();
   menu.dataset.p='';lean('');busy=false;box0.hidden=false;layout();
-  if(!qR())box0.animate([{opacity:0},{opacity:1}],{duration:280,easing:'ease-out'});
+  if(qR()){setBg('#08080c');return;}
+  const ease='cubic-bezier(.3,.7,.2,1)';
+  g('app').animate([{transform:'none',opacity:1},{transform:'scale(.94)',opacity:1}],{duration:560,easing:ease});
+  box0.animate([{opacity:0,transform:'scale(1.1)'},{opacity:1,transform:'none'}],{duration:560,easing:ease}).finished.then(()=>setBg('#08080c'));
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-q=home]')){e.stopPropagation();home();}},true);
 return {intro,curtain,home,need};
