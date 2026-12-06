@@ -1,2 +1,2 @@
-# Klause
-Klause calc.
+# Quitt
+Quitt app.
