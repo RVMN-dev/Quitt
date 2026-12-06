@@ -1,20 +1,20 @@
 {
- "name": "Klaus€",
- "short_name": "Klaus€",
+ "name": "Quitt",
+ "short_name": "Quitt",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#161316",
- "theme_color": "#161316",
+ "background_color": "#08080c",
+ "theme_color": "#08080c",
  "icons": [
   {
-   "src": "icon-180.png",
+   "src": "quitt-180.png",
    "sizes": "180x180",
    "type": "image/png"
   },
   {
-   "src": "icon-512.png",
+   "src": "quitt-512.png",
    "sizes": "512x512",
    "type": "image/png"
   }
