@@ -1,5 +1,5 @@
 /* App auch ohne Netz starten: erst Netz, sonst Zwischenspeicher */
-const CACHE='quitt-1';
+const CACHE='quitt-2';
 const FILES=['./','index.html','manifest.webmanifest','quitt-180.png','quitt-512.png','firebase-app-compat.js','firebase-firestore-compat.js'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));

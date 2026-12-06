@@ -508,7 +508,7 @@ table.cmp th:nth-child(2),table.cmp td:nth-child(2){text-align:left}
  54%{transform:translateY(2px) scale(1.07,.9)}64%{transform:translateY(-9px) scale(.93,1.15)}72%{transform:translateY(-1px) scale(1.02,.97)}80%{transform:translateY(0) scale(1,1)}90%{transform:translateY(-3px) scale(1,1.03)}}
 #qpop{position:relative}
 #qlogo{display:block;width:100%;height:auto;overflow:visible}
-#qliq{position:absolute;left:0;top:0;height:auto;overflow:visible;transform-origin:0 0;will-change:transform;pointer-events:none}
+#qliq{visibility:hidden;position:absolute;left:0;top:0;height:auto;overflow:visible;transform-origin:0 0;will-change:transform;pointer-events:none}
 #qword{display:flex;justify-content:center;font-size:calc(var(--S) * .17);font-weight:800;letter-spacing:1px;margin-top:2px;line-height:1.1}
 #qword span{display:inline-block;opacity:0;transform:translateY(14px);transition:opacity .45s ease-out,transform .55s cubic-bezier(.2,1.4,.4,1)}
 #qword i{display:inline-block;font-style:normal}
@@ -561,25 +561,12 @@ table.cmp th:nth-child(2),table.cmp td:nth-child(2){text-align:left}
 .qhome svg{width:22px;height:22px}
 #gate .link,#spgate .link{margin-top:2px}
 #spgate{position:fixed;--acc:#C50337;--card:color-mix(in srgb,#C50337 9%,#0A0D16);--line:color-mix(in srgb,#C50337 28%,transparent);--fg:#fff}
+
+/* ganzer Bildschirm bis zum unteren Rand, keine hellen Streifen */
+html{height:100%;background:#161316}
+body{position:fixed;inset:0;height:auto;margin:0;background:var(--bg,#161316)}
+#quitt{height:100lvh;min-height:100%}
 </style>
-</head>
-<body>
-<div id="app">
-<main id="scroll"></main>
-<nav aria-label="Menü"><svg id="barsvg" aria-hidden="true"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF6D29" stop-opacity="0"/><stop id="gm" offset=".5" stop-color="#FF6D29"/><stop offset="1" stop-color="#FF6D29" stop-opacity="0"/></linearGradient></defs><path id="barfill" style="fill:var(--bar)"/><path id="barline" fill="none" stroke="url(#g)" stroke-width="2"/></svg>
-<div class="tabs kl">
-<button data-a="tab" data-v="history"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg>Historie<i></i></button>
-<button data-a="tab" data-v="evening"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neuer Abend<i></i></button>
-<button data-a="tab" data-v="drinks"><svg viewBox="0 0 24 24"><path d="M6 8h10v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM16 11h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2M6 8a3 3 0 0 1 3-5 3 3 0 0 1 5 1 2.5 2.5 0 0 1 2 4"/></svg>Getränke<i></i></button>
-<button data-s="enter" aria-label="Sp\it"><span class="word">S<b>\</b></span><span class="lbl">Sp<b style="color:#C50337">\</b>it</span><i></i></button>
-</div>
-<div class="tabs sp">
-<button data-s="leave"><span class="word">K<b style="color:#FF6D29">€</b></span>Klaus€<i></i></button>
-<button data-s="nav" data-nav="s-over"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg>Übersicht<i></i></button>
-<button data-s="plus" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neu<i></i></button>
-<button data-s="nav" data-nav="s-list"><svg viewBox="0 0 24 24"><path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 8h4M10 12h4"/></svg>Ausgaben<i></i></button>
-</div></nav>
-</div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="qhg" gradientUnits="userSpaceOnUse" x1="110" y1="420" x2="410" y2="90"><stop offset="0" stop-color="#FF6D29"/><stop offset="1" stop-color="#C50337"/></linearGradient></defs></svg>
 <div id="quitt">
 <div id="qph">
@@ -610,6 +597,25 @@ table.cmp th:nth-child(2),table.cmp td:nth-child(2){text-align:left}
  <button class="qc qs" data-qgo="s" aria-label="Split öffnen"><div class="qmock"><div class="qdonut"></div><div class="qbar" style="width:92%"></div><div class="qbar" style="width:64%"></div><div class="qbar" style="width:78%"></div><div class="qbar" style="width:40%"></div><div class="qbar" style="width:86%"></div><div class="qbar" style="width:55%"></div><div class="qbar" style="width:70%"></div></div><div class="qlab">Sp<b>\</b>it</div></button>
 </div>
 </div>
+</div>
+
+</head>
+<body>
+<div id="app">
+<main id="scroll"></main>
+<nav aria-label="Menü"><svg id="barsvg" aria-hidden="true"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF6D29" stop-opacity="0"/><stop id="gm" offset=".5" stop-color="#FF6D29"/><stop offset="1" stop-color="#FF6D29" stop-opacity="0"/></linearGradient></defs><path id="barfill" style="fill:var(--bar)"/><path id="barline" fill="none" stroke="url(#g)" stroke-width="2"/></svg>
+<div class="tabs kl">
+<button data-a="tab" data-v="history"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg>Historie<i></i></button>
+<button data-a="tab" data-v="evening"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neuer Abend<i></i></button>
+<button data-a="tab" data-v="drinks"><svg viewBox="0 0 24 24"><path d="M6 8h10v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM16 11h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2M6 8a3 3 0 0 1 3-5 3 3 0 0 1 5 1 2.5 2.5 0 0 1 2 4"/></svg>Getränke<i></i></button>
+<button data-s="enter" aria-label="Sp\it"><span class="word">S<b>\</b></span><span class="lbl">Sp<b style="color:#C50337">\</b>it</span><i></i></button>
+</div>
+<div class="tabs sp">
+<button data-s="leave"><span class="word">K<b style="color:#FF6D29">€</b></span>Klaus€<i></i></button>
+<button data-s="nav" data-nav="s-over"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg>Übersicht<i></i></button>
+<button data-s="plus" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neu<i></i></button>
+<button data-s="nav" data-nav="s-list"><svg viewBox="0 0 24 24"><path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 8h4M10 12h4"/></svg>Ausgaben<i></i></button>
+</div></nav>
 </div>
 <script src="firebase-app-compat.js"></script>
 <script src="firebase-firestore-compat.js"></script>
@@ -906,7 +912,7 @@ function evening(){
     h+=`<button class="btn wide stammbtn" data-a="stamm" aria-pressed="${allStamm}">${GROUP}${allStamm?'✓ ':''}Stammtisch</button><h2>Runde <span class="mute num ${cnt('ids')}">${present().length}</span></h2>`;
     h+=`<div class="chips">${sortedPeople().map(p=>{const on=d.ids.includes(p.id);return `<button class="chip ${p.stamm?'stamm':''} ${arrive(p.id)}" data-a="who" data-id="${p.id}" aria-pressed="${on}">${on?'✓ ':''}${esc(p.name)}</button>`;}).join('')}</div>`;
     h+=`<form class="add" data-f="person"><input id="pn" placeholder="Name hinzufügen" maxlength="24" autocomplete="off" aria-label="Name"><button class="btn round" aria-label="Name hinzufügen">+</button></form>`;
-    h+=`<button class="link" data-a="manage">Namen und Splid-Gruppe verwalten</button>`;
+    h+=`<button class="link" data-a="manage">Namen und Sp\\it-Gruppe verwalten</button>`;
     h+=actions('next',present().length>0&&d.date,false);
   }
   if(st===1){
@@ -995,7 +1001,7 @@ function result(r,animate){
   const delay=i=>animate?`in" style="animation-delay:${i*.07}s`:'';
   let h=`<div class="stats"><div class="card grey">Rechnung<b class="num">${eur(r.bill)}</b></div><div class="card paid">Hingelegt<b class="num" data-count="${animate?r.total:''}">${eur(r.total)}</b></div></div><p class="mute" style="margin-top:8px;text-align:center">Trinkgeld ${eur(r.tip)}${r.short?' (weniger als geplant)':''}${r.change?' · Wechselgeld '+eur(r.change):''}</p><h2>Wer schuldet wem</h2><div class="card list">`;
   h+=r.transfers.length?r.transfers.map((t,i)=>`<div class="row ${delay(i)}"><span class="grow"><b>${esc(r.people[t.from].name)}</b> <span class="mute" role="img" aria-label="an">${ARROW}</span> <b>${esc(r.people[t.to].name)}</b></span><span class="amount num acc">${eur(t.amount)}</span></div>`).join(''):'<div class="row">Niemand schuldet jemandem etwas.</div>';
-  h+='</div><button class="btn ghost wide" style="margin-top:10px" data-a="splid" data-id="'+r.id+'">In Splid eintragen</button><h2>Begründung</h2><div class="card list">';
+  h+='</div><button class="btn ghost wide" style="margin-top:10px" data-a="splid" data-id="'+r.id+'">In Sp\\it eintragen</button><h2>Begründung</h2><div class="card list">';
   r.people.forEach((p,i)=>{
     const tipPart=r.tip/n,diff=(r.bill-sum)/n,rest=p.share-p.drinks-tipPart-diff,line=(a,c)=>`<div class="row"><span>${a}</span><span class="num">${c}</span></div>`;
     const net=p.paid-p.back-p.share,o=openP===r.id+i;
@@ -1058,22 +1064,25 @@ function history_(){
 }
 
 /* ---------- Blätter: Splid und Namen ---------- */
+const inSpit=n=>typeof SPDATA!=='undefined'&&SPDATA.members.includes(n);
+const spitOk=(r,t)=>r.people[t.from].splid&&r.people[t.to].splid&&inSpit(r.people[t.from].name)&&inSpit(r.people[t.to].name);
 function splidText(r){
-  return r.transfers.filter(t=>r.people[t.from].splid&&r.people[t.to].splid).map(t=>({payer:r.people[t.to].name,for:r.people[t.from].name,amount:t.amount,title:'Klause '+new Date(r.date+'T12:00').toLocaleDateString('de-DE')}));
+  return r.transfers.filter(t=>spitOk(r,t)).map(t=>({payer:r.people[t.to].name,for:r.people[t.from].name,amount:t.amount,title:'Klause '+new Date(r.date+'T12:00').toLocaleDateString('de-DE'),id:'kl-'+r.date+'-'+r.people[t.to].name+'-'+r.people[t.from].name+'-'+t.amount}));
 }
+const spitDone=r=>{const l=splidText(r);return l.length>0&&l.every(x=>SPDATA.entries.some(e=>e.id===x.id));};
 function renderSheet(first){
   let el=$('#sheet'); if(!sheet){el&&el.remove();return;}
   if(!el){el=document.createElement('div');el.id='sheet';$('#app').appendChild(el);first=true;}
   let h='';
   if(sheet.type==='splid'){
-    const r=sheet.rec,list=splidText(r),others=r.transfers.filter(t=>!(r.people[t.from].splid&&r.people[t.to].splid));
-    h='<h1>In Splid eintragen</h1>';
-    if(r.people.filter(p=>p.splid).length<2) h+='<div class="note">An diesem Abend sind weniger als zwei Personen aus der Splid-Gruppe markiert. Markieren kannst du sie unter „Namen und Splid-Gruppe verwalten“.</div>';
-    else if(!list.length) h+='<p>Zwischen den Mitgliedern eurer Splid-Gruppe ist nichts offen.</p>';
-    else h+='<p class="mute">Leg in Splid je eine Ausgabe so an:</p><div class="stack">'+list.map(x=>`<div class="card"><div class="row"><span class="mute">Titel</span><b>${x.title}</b></div><div class="row"><span class="mute">Bezahlt von</span><b>${esc(x.payer)}</b></div><div class="row"><span class="mute">Für</span><b>nur ${esc(x.for)}</b></div><div class="row"><span class="mute">Betrag</span><b class="amount num acc">${eur(x.amount)}</b></div></div>`).join('')+'</div><button class="btn wide" style="margin-top:12px" data-a="copy">Text kopieren</button><div id="copyout" class="mute" style="white-space:pre-wrap;user-select:text;margin-top:8px"></div>';
+    const r=sheet.rec,list=splidText(r),others=r.transfers.filter(t=>!spitOk(r,t));
+    h='<h1>In Sp\\it eintragen</h1>';
+    if(r.people.filter(p=>p.splid).length<2) h+='<div class="note">An diesem Abend sind weniger als zwei Personen aus der Sp\\it-Gruppe markiert. Markieren kannst du sie unter „Namen und Sp\\it-Gruppe verwalten“.</div>';
+    else if(!list.length) h+='<p>Zwischen den Mitgliedern eurer Sp\\it-Gruppe ist nichts offen.</p>';
+    else h+=(spitDone(r)?'<div class="note">Diese Rechnung ist schon in Sp\\it eingetragen.</div>':'<p class="mute">Das wird in Sp\\it eingetragen:</p>')+'<div class="stack">'+list.map(x=>`<div class="card"><div class="row"><span class="mute">Titel</span><b>${x.title}</b></div><div class="row"><span class="mute">Bezahlt von</span><b>${esc(x.payer)}</b></div><div class="row"><span class="mute">Für</span><b>nur ${esc(x.for)}</b></div><div class="row"><span class="mute">Betrag</span><b class="amount num acc">${eur(x.amount)}</b></div></div>`).join('')+'</div>'+(spitDone(r)?'':'<button class="btn wide" style="margin-top:12px" data-a="spitadd">In Sp\\it eintragen</button>')+'<button class="btn ghost wide" style="margin-top:8px" data-a="copy">Text kopieren</button><div id="copyout" class="mute" style="white-space:pre-wrap;user-select:text;margin-top:8px"></div>';
     if(others.length) h+='<h2>Direkt begleichen</h2><div class="stack">'+others.map(t=>`<div class="card row"><span class="grow">${esc(r.people[t.from].name)} an ${esc(r.people[t.to].name)}</span><b class="num">${eur(t.amount)}</b></div>`).join('')+'</div>';
   }else{
-    h=`<h1>Namen</h1><p class="mute">Markier die Mitglieder eurer Splid-Gruppe (${S.meta.people.filter(p=>p.splid).length} markiert).</p><div class="stack">`+sortedPeople().map(p=>`<div class="card row" data-row="${p.id}"><b class="grow">${esc(p.name)}</b><button class="chip" data-a="splidflag" data-id="${p.id}" aria-pressed="${!!p.splid}">Splid</button>${p.stamm?'<span class="tag">Stamm</span>':`<button class="link" data-a="delperson" data-id="${p.id}">${armed==='p'+p.id?'Sicher?':'Löschen'}</button>`}</div>`).join('')+'</div>';
+    h=`<h1>Namen</h1><p class="mute">Markier die Mitglieder eurer Sp\\it-Gruppe (${S.meta.people.filter(p=>p.splid).length} markiert).</p><div class="stack">`+sortedPeople().map(p=>`<div class="card row" data-row="${p.id}"><b class="grow">${esc(p.name)}</b><button class="chip" data-a="splidflag" data-id="${p.id}" aria-pressed="${!!p.splid}">Sp\\it</button>${p.stamm?'<span class="tag">Stamm</span>':`<button class="link" data-a="delperson" data-id="${p.id}">${armed==='p'+p.id?'Sicher?':'Löschen'}</button>`}</div>`).join('')+'</div>';
   }
   const box=el.firstElementChild, y=box?box.scrollTop:0;
   const html=h+'<button class="btn ghost wide" style="margin-top:14px" data-a="close">Fertig</button>';
@@ -1156,6 +1165,12 @@ document.addEventListener('click',e=>{
   if(a==='splidflag'){const p=person(id);p.splid=!p.splid;saveMeta();}
   if(a==='delperson'){if(twice('p'+id))leave(id,()=>{S.meta.people=S.meta.people.filter(x=>x.id!==id);d.ids=d.ids.filter(x=>x!==id);d.given=null;saveMeta();render();});return;}
   if(a==='splid'){const rec=S.evenings.find(x=>x.id===id&&tab==='history')||record();sheet={type:'splid',rec};}
+  if(a==='spitadd'){
+    const rec=sheet.rec,go=()=>{
+      const l=splidText(rec).filter(x=>!SPDATA.entries.some(e=>e.id===x.id));if(!l.length){renderSheet();return;}
+      const t0=Date.now();l.forEach((x,i)=>SPDATA.entries.push({id:x.id,type:'a',title:x.title,date:rec.date,ts:t0+i,payer:x.payer,amount:x.amount,shares:{[x.for]:x.amount}}));
+      spSave();renderSheet();};
+    Q.need('s',go);return;}
   if(a==='close'){sheet=null;armed='';}
   if(a==='copy'){
     const text=splidText(sheet.rec).map(x=>`${x.title}: bezahlt von ${x.payer}, für ${x.for}, ${eur(x.amount)}`).join('\n');
@@ -2056,7 +2071,7 @@ function frame(t){
   bx=[1e9,1e9,-1e9,-1e9];
   if(t<T_HIT){
     const f=t/T_HIT,q=f*f,y=lerp(yStart,C[1]-4,q),st=q;
-    const xa=lerp(C[0]-150,C[0]-16,f),xb=lerp(C[0]+150,C[0]+16,f);
+    const xa=lerp(C[0]-70,C[0]-16,f),xb=lerp(C[0]+70,C[0]+16,f);
     A(dA,{cx:xa,cy:y,rx:30*(1-.22*st),ry:30*(1+.55*st)});A(dB,{cx:xb,cy:y,rx:30*(1-.22*st),ry:30*(1+.55*st)});
     A(tA,{cx:xa,cy:y-44*st,r:12*st});A(tB,{cx:xb,cy:y-44*st,r:12*st});
     bb(xa,y,34+44*st);bb(xb,y,34+44*st);
@@ -2090,7 +2105,7 @@ function loop(){const t=performance.now()-t0;if(t>=T_DONE){frame(T_DONE);finish(
 function intro(){
   PH.classList.add('reset');layout();void PH.offsetWidth;PH.classList.remove('reset');
   if(qR()){finish();return;}
-  frame(0);liqAnim=LS.animate([{transform:`scale(${F})`},{transform:`scale(${F})`}],{duration:T_DONE+2000});
+  frame(0);LS.style.visibility='visible';liqAnim=LS.animate([{transform:`scale(${F})`},{transform:`scale(${F})`}],{duration:T_DONE+2000});
   running=true;t0=performance.now();raf=requestAnimationFrame(loop);
 }
 g('qskip').addEventListener('pointerdown',()=>{if(running){cancelAnimationFrame(raf);frame(T_DONE);finish();}});
