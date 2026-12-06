@@ -576,9 +576,12 @@ table.cmp th:nth-child(2),table.cmp td:nth-child(2){text-align:left}
 #spgate{position:fixed;--acc:#C50337;--card:color-mix(in srgb,#C50337 9%,#0A0D16);--line:color-mix(in srgb,#C50337 28%,transparent);--fg:#fff}
 
 /* ganzer Bildschirm bis zum unteren Rand, keine hellen Streifen */
-html{height:100%;background:#161316}
-body{position:fixed;inset:0;height:auto;margin:0;background:var(--bg,#161316)}
-#quitt{height:100lvh;min-height:100%}
+/* iOS 26 schneidet feste (fixed) Ebenen unten ab, darum alles im normalen Seitenfluss */
+html{height:100%;background:#08080c;overflow:hidden}
+body{position:relative!important;inset:auto!important;margin:0;height:100vh;height:100lvh;overflow:hidden;background:transparent!important}
+#app{position:absolute!important;inset:0!important;height:auto!important}
+#quitt{position:absolute;inset:0}
+#gate,#spgate,.qcurt{position:absolute!important}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="qhg" gradientUnits="userSpaceOnUse" x1="110" y1="420" x2="410" y2="90"><stop offset="0" stop-color="#FF6D29"/><stop offset="1" stop-color="#C50337"/></linearGradient></defs></svg>
 <div id="quitt">
@@ -595,7 +598,7 @@ body{position:fixed;inset:0;height:auto;margin:0;background:var(--bg,#161316)}
   <filter id="qgoo" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="9"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter>
  </defs>
  <g filter="url(#qgoo)">
-  <path id="qaL" d="M224 352L140 268" stroke="url(#qgl)" stroke-width="52" stroke-linecap="round" fill="none"/>
+  <path id="qaL" d="M140 268L224 352L376 168" stroke="url(#qgl)" stroke-width="52" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
   <path id="qaR" d="M224 352L376 168" stroke="url(#qgl)" stroke-width="52" stroke-linecap="round" fill="none"/>
   <circle id="qtA" fill="#FF6D29"/><circle id="qtB" fill="#C50337"/>
   <ellipse id="qdA" fill="#FF6D29"/><ellipse id="qdB" fill="#C50337"/>
@@ -2053,7 +2056,7 @@ function spGate(msg='',ok,back){
 spEnter=()=>{if(SPS.root)return switchTo(true);spGate(SPS.state==='gesperrt'?'Der Sp\\it-Code passt nicht mehr.':'');};
 function spStart(){SPS.started=true;if(SPS.code)spConnect(SPS.code);addEventListener('online',spFlush);}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
-render();moveBar(true);start();
+render();moveBar(true);try{start();}catch(e){console.error(e);}
 /* ---------- Quitt: Intro, Startmenü, Wechsel zwischen Klaus€ und Sp\it ---------- */
 const Q=(()=>{
 const g=id=>document.getElementById(id),qR=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -2077,7 +2080,10 @@ const A=(el,o)=>{for(const k in o)el.setAttribute(k,o[k]);};
 const goo=g('qgoo'),aL=g('qaL'),aR=g('qaR'),dA=g('qdA'),dB=g('qdB'),tA=g('qtA'),tB=g('qtB'),hL=g('qhL'),hR=g('qhR'),crisp=g('qcrisp');
 /* Tropfen in kleiner Auflösung rechnen, die Grafikkarte skaliert hoch */
 const F=(devicePixelRatio||1)>=2.5?3:2,LS=g('qliq');LS.style.width=(100/F)+'%';LS.style.transform=`scale(${F})`;let liqAnim=null;
-aL.setAttribute('stroke-dasharray',LL+' 999');aR.setAttribute('stroke-dasharray',LR+' 999');
+/* Haken wächst von dem Punkt aus, der der Mitte am nächsten liegt: links runter in die Ecke und hoch, rechts hoch */
+const DR=[(ER[0]-C[0])/LR,(ER[1]-C[1])/LR],tQ=(P[0]-C[0])*DR[0]+(P[1]-C[1])*DR[1],SQ=LL+tQ,LT=LL+LR;
+const at=s=>s<=LL?[lerp(EL[0],C[0],s/LL),lerp(EL[1],C[1],s/LL)]:[lerp(C[0],ER[0],(s-LL)/LR),lerp(C[1],ER[1],(s-LL)/LR)];
+aR.setAttribute('stroke-width',0);
 let bx;const bb=(x,y,r)=>{bx[0]=Math.min(bx[0],x-r);bx[1]=Math.min(bx[1],y-r);bx[2]=Math.max(bx[2],x+r);bx[3]=Math.max(bx[3],y+r);};
 const hide=(...els)=>els.forEach(e=>{e.setAttribute('r',0);e.setAttribute('rx',0);});
 function frame(t){
@@ -2092,13 +2098,13 @@ function frame(t){
   }else{
     hide(tA,tB);
     const s=t-T_HIT,p=cl((t-T_FLOW)/(T_DONE-T_FLOW)),fl=eIO(p);
-    const sp=-Math.exp(-s/300)*Math.cos(s/85),r=36*(1-eIO(cl(p*1.7))),sep=lerp(16,10,eO(cl(s/500))),w=1+.5*sp,h=1-.5*sp,mv=eIO(cl((t-(T_HIT+350))/(T_FLOW-T_HIT-350))),mx=lerp(P[0],C[0],mv),my=lerp(P[1],C[1],mv),cy=my+(1-h)*14;
+    const sp=-Math.exp(-s/300)*Math.cos(s/85),r=36*(1-eIO(cl(p*1.7))),sep=lerp(16,10,eO(cl(s/500)))+12*fl,w=1+.5*sp,h=1-.5*sp,mx=P[0],cy=P[1]+(1-h)*14;
     A(dA,{cx:mx-sep,cy,rx:r*w,ry:r*h});A(dB,{cx:mx+sep,cy,rx:r*w,ry:r*h});bb(mx,cy,36*1.6+sep);
     if(t>=T_FLOW){
-      const fL=eO(cl(p*1.12)),fR=fl,xl=lerp(C[0],EL[0],fL),yl=lerp(C[1],EL[1],fL),xr=lerp(C[0],ER[0],fR),yr=lerp(C[1],ER[1],fR);
-      A(aL,{'stroke-dashoffset':LL*(1-fL),'stroke-width':52});A(aR,{'stroke-dashoffset':LR*(1-fR),'stroke-width':52});
+      const a=SQ*fl,b=(LT-SQ)*fl,[xl,yl]=at(SQ-a),[xr,yr]=at(SQ+b);
+      A(aL,{'stroke-dasharray':(a+b)+' 9999','stroke-dashoffset':-(SQ-a),'stroke-width':52});
       const hb=lerp(31,26,p);A(hL,{cx:xl,cy:yl,r:hb});A(hR,{cx:xr,cy:yr,r:hb});bb(xl,yl,hb);bb(xr,yr,hb);
-    }else{A(aL,{'stroke-width':0});A(aR,{'stroke-width':0});hide(hL,hR);}
+    }else{A(aL,{'stroke-width':0});hide(hL,hR);}
     SPL.forEach(d=>{const a=s/1000;if(a<d.life){const x=P[0]+d.vx*a,y=P[1]-10+d.vy*a+600*a*a;A(d.el,{cx:x,cy:y,r:d.r*(1-Math.pow(a/d.life,2))});bb(x,y,d.r);}else d.el.setAttribute('r',0);});
   }
   const m=30;A(goo,{x:bx[0]-m,y:bx[1]-m,width:bx[2]-bx[0]+2*m,height:bx[3]-bx[1]+2*m});
@@ -2141,7 +2147,7 @@ function choose(a){busy=true;need(a,()=>curtain(a==='s',()=>{swapMode(a==='s');b
 /* Vorhang in der Farbe der neuen Seite wischt rein, darunter wird getauscht */
 let wiping=false;
 function curtain(toSp,swap,done){
-  if(qR()){swap();stagger();done&&done();return;}
+  if(qR()){swap();setBg(toSp?'#02060E':'#161316');stagger();done&&done();return;}
   wiping=true;
   const c=document.createElement('div');c.className='qcurt'+(toSp?' sp':'');
   const e=document.createElement('i'),col=toSp?'#C50337':'#FF6D29';
@@ -2149,12 +2155,14 @@ function curtain(toSp,swap,done){
   c.appendChild(e);document.body.appendChild(c);
   const from=toSp?'100%':'-100%';
   c.animate([{transform:`translateX(${from})`},{transform:'translateX(0)'}],{duration:520,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'}).finished.then(()=>{
-    swap();e.remove();stagger();
+    swap();setBg(toSp?'#02060E':'#161316');e.remove();stagger();
     const nav=document.querySelector('nav');if(nav)nav.animate([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],{duration:480,delay:80,easing:'cubic-bezier(.2,1.1,.4,1)',fill:'backwards'});
     return c.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out',fill:'forwards'}).finished;
   }).then(()=>{c.remove();wiping=false;done&&done();});
 }
+const setBg=c=>{document.documentElement.style.background=c;const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',c);};
 function home(){
+  setBg('#08080c');
   if(typeof closePop==='function')closePop();
   menu.dataset.p='';lean('');busy=false;box0.hidden=false;layout();
   if(!qR())box0.animate([{opacity:0},{opacity:1}],{duration:280,easing:'ease-out'});
