@@ -522,6 +522,8 @@ table.cmp th:nth-child(2),table.cmp td:nth-child(2){text-align:left}
 
 textarea.sfield.note{display:block;margin-top:8px;resize:none;min-height:56px;line-height:1.4;font-size:15px}
 .enote{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--fg);opacity:.9}
+
+nav button .lbl{white-space:nowrap;display:block}nav button .lbl b{display:inline}
 /* ---------- Quitt: Intro und Startmenü ---------- */
 #quitt{position:fixed;inset:0;z-index:50;background:#08080c;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 #quitt[hidden]{display:none}
@@ -647,13 +649,13 @@ body{position:relative!important;inset:auto!important;margin:0;height:100vh;heig
 <button data-a="tab" data-v="history"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg>Historie<i></i></button>
 <button data-a="tab" data-v="evening"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neuer Abend<i></i></button>
 <button data-a="tab" data-v="drinks"><svg viewBox="0 0 24 24"><path d="M6 8h10v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM16 11h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2M6 8a3 3 0 0 1 3-5 3 3 0 0 1 5 1 2.5 2.5 0 0 1 2 4"/></svg>Getränke<i></i></button>
-<button data-s="enter" aria-label="Sp\it"><span class="word">S<b>\</b></span><span class="lbl">Sp<b style="color:#C50337">\</b>it</span><i></i></button>
+<button data-s="enter" aria-label="Zu Sp\it wechseln"><svg viewBox="0 0 24 24"><path d="M7 4L3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8"/></svg><span class="lbl">Sp<b style="color:#C50337">\</b>it</span><i></i></button>
 </div>
 <div class="tabs sp">
-<button data-s="leave"><span class="word">K<b style="color:#FF6D29">€</b></span>Klaus€<i></i></button>
+<button data-s="nav" data-nav="s-list"><svg viewBox="0 0 24 24"><path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 8h4M10 12h4"/></svg>Ausgaben<i></i></button>
 <button data-s="nav" data-nav="s-over"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg>Übersicht<i></i></button>
 <button data-s="plus" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neu<i></i></button>
-<button data-s="nav" data-nav="s-list"><svg viewBox="0 0 24 24"><path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 8h4M10 12h4"/></svg>Ausgaben<i></i></button>
+<button data-s="leave" aria-label="Zu Klaus€ wechseln"><svg viewBox="0 0 24 24"><path d="M7 4L3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8"/></svg><span class="lbl">Klaus<b style="color:#FF6D29">€</b></span><i></i></button>
 </div></nav>
 </div>
 <script src="firebase-app-compat.js"></script>
@@ -1172,7 +1174,7 @@ function drawBar(x){
   const g=$('#g');g.setAttribute('x1',x-120);g.setAttribute('x2',x+120);
 }
 function moveBar(instant){
-  const w=$('nav').clientWidth,to=20+(w-40)*((spit?(sp.tab==='s-list'?3:1):TABS.indexOf(tab))+.5)/4,from=barX===null?to:barX,t0=performance.now();
+  const w=$('nav').clientWidth,to=20+(w-40)*((spit?(sp.tab==='s-list'?0:1):TABS.indexOf(tab))+.5)/4,from=barX===null?to:barX,t0=performance.now();
   cancelAnimationFrame(raf);
   if(instant||matchMedia('(prefers-reduced-motion:reduce)').matches)return drawBar(to);
   const f=t=>{const k=Math.max(0,Math.min(1,(t-t0)/420)),c=1.4,e=1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);drawBar(from+(to-from)*e);if(k<1)raf=requestAnimationFrame(f);};
@@ -1960,7 +1962,7 @@ document.addEventListener('click',e=>{
     closePop();let to=a==='nav'?b.dataset.nav:m,back=false;
     if(a==='nav'&&to==='s-over'&&sp.tab==='s-list'&&sp.from==='stats'){to='stats';back=true;}
     if(a==='nav'){sp.mf=null;sp.from=null;}
-    if(to!==sp.tab||sp.settle){anim=(to==='s-over'||back)?'slide-l':'slide-r';sp.tab=to;sp.settle=false;render();moveBar();}return;
+    if(to!==sp.tab||sp.settle){anim=(to==='s-list'||back)?'slide-l':'slide-r';sp.tab=to;sp.settle=false;render();moveBar();}return;
   }
   if(a==='imp'){const l=impOpen();if(!l.length)return;sp.before=balances();l.forEach(e=>SPDATA.entries.push(e));spSave();render();return;}
   if(a==='grp'){const d=b.dataset.d;sp.gopen=sp.gopen||{};sp.gopen[d]=!sp.gopen[d];const q=$('#spq');$('#splist').innerHTML=entryList(q?q.value:'');return;}
