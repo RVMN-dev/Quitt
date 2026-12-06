@@ -588,6 +588,7 @@ body{position:relative!important;inset:auto!important;margin:0;height:100vh;heig
 #gate,#spgate{animation:qgin .5s cubic-bezier(.2,.8,.2,1)}@keyframes qgin{from{opacity:0;transform:scale(1.05)}}
 #qph{transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .5s}
 #quitt.gated #qph{transform:scale(.95);filter:brightness(.6)}
+.qw{position:relative;width:100%;height:100%;pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent}.qw .qc{pointer-events:none}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="qhg" gradientUnits="userSpaceOnUse" x1="110" y1="420" x2="410" y2="90"><stop offset="0" stop-color="#FF6D29"/><stop offset="1" stop-color="#C50337"/></linearGradient></defs></svg>
 <div id="quitt">
@@ -2146,7 +2147,9 @@ menu.addEventListener('pointerdown',e=>{if(!ready||busy)return;const t=e.target;
 document.addEventListener('pointermove',e=>{if(!ready||busy||box0.hidden)return;if(down||(e.pointerType==='mouse'&&e.buttons===0))upd(e);});
 const endP=e=>{if(!down)return;down=false;if(busy)return;const a=cardAt(e.clientX,e.clientY)||menu.dataset.p;if(e.type==='pointerup'&&a&&ready){press(a);choose(a);}else{menu.dataset.p='';lean('');}};
 document.addEventListener('pointerup',endP);document.addEventListener('pointercancel',endP);
-document.querySelectorAll('[data-qgo]').forEach(b=>b.addEventListener('click',()=>{if(!ready||busy)return;press(b.dataset.qgo);choose(b.dataset.qgo);}));
+/* Die Berührungsfläche ist ein fester, unsichtbarer Rahmen. Die Karte darin darf wachsen, ohne dass iOS die Berührung verliert */
+document.querySelectorAll('.qc[data-qgo]').forEach(b=>{const w=document.createElement('div');w.className='qw';w.dataset.qgo=b.dataset.qgo;b.before(w);w.appendChild(b);b.removeAttribute('data-qgo');
+  w.addEventListener('click',()=>{if(!ready||busy)return;press(w.dataset.qgo);choose(w.dataset.qgo);});});
 /* Code fehlt? Erst abfragen, dann rein */
 function need(a,go,cancel=()=>{}){
   const k=a==='k';if(k?root:SPS.root)return go();
