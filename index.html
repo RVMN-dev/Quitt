@@ -536,12 +536,12 @@ table.cmp th:nth-child(2),table.cmp td:nth-child(2){text-align:left}
 .qc{pointer-events:auto;position:relative;display:block;width:100%;height:100%;text-align:left;border-radius:30px;overflow:hidden;opacity:0;transform:translateY(50px);
  background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,rgba(255,255,255,.08))!important;
  border:1px solid rgba(255,255,255,.2)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 22px 44px rgba(0,0,0,.55);
- transition:opacity .6s ease-out,transform .75s cubic-bezier(.2,.9,.3,1),scale .28s cubic-bezier(.3,1.5,.5,1),box-shadow .28s,border-color .28s,filter .28s}
+ transition:opacity .6s ease-out,transform .75s cubic-bezier(.2,.9,.3,1),scale .5s cubic-bezier(.25,.8,.25,1),box-shadow .5s ease,border-color .5s ease,filter .5s ease}
 #qmenu.show .qc{opacity:1;transform:none}
 #qmenu.show .qc.qs{transition-delay:.13s,.13s,0s,0s,0s,0s}
 #qmenu.idle .qc{animation:qflt 6s ease-in-out infinite}#qmenu.idle .qc.qs{animation-delay:-3s}
 @keyframes qflt{50%{translate:0 -4px}}
-.qc::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(90% 55% at 50% 0%,var(--qa),transparent 70%);opacity:.5;transition:opacity .28s}
+.qc::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(90% 55% at 50% 0%,var(--qa),transparent 70%);opacity:.5;transition:opacity .5s ease}
 .qc.qk{--qa:rgba(255,109,41,.7);--qg:rgba(255,109,41,.55)}.qc.qs{--qa:rgba(197,3,55,.8);--qg:rgba(197,3,55,.6)}
 .qmock{position:absolute;inset:16px 12px 70px;opacity:.6;-webkit-mask-image:linear-gradient(#000 55%,transparent 98%);mask-image:linear-gradient(#000 55%,transparent 98%);display:flex;flex-direction:column;gap:9px;pointer-events:none}
 .qrow{display:flex;align-items:center;gap:8px;margin-bottom:3px}
@@ -585,6 +585,9 @@ body{position:relative!important;inset:auto!important;margin:0;height:100vh;heig
 
 #qmenu{touch-action:none}
 #quitt{will-change:transform,opacity}
+#gate,#spgate{animation:qgin .5s cubic-bezier(.2,.8,.2,1)}@keyframes qgin{from{opacity:0;transform:scale(1.05)}}
+#qph{transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .5s}
+#quitt.gated #qph{transform:scale(.95);filter:brightness(.6)}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="qhg" gradientUnits="userSpaceOnUse" x1="110" y1="420" x2="410" y2="90"><stop offset="0" stop-color="#FF6D29"/><stop offset="1" stop-color="#C50337"/></linearGradient></defs></svg>
 <div id="quitt">
@@ -2141,13 +2144,15 @@ const cardAt=(x,y)=>{const e=document.elementFromPoint(x,y),b=e&&e.closest&&e.cl
 const upd=e=>{const a=cardAt(e.clientX,e.clientY);if(a)press(a);else{menu.dataset.p='';lean('');}};
 menu.addEventListener('pointerdown',e=>{if(!ready||busy)return;const t=e.target;if(t.hasPointerCapture&&t.hasPointerCapture(e.pointerId))t.releasePointerCapture(e.pointerId);down=true;upd(e);});
 document.addEventListener('pointermove',e=>{if(!ready||busy||box0.hidden)return;if(down||(e.pointerType==='mouse'&&e.buttons===0))upd(e);});
-const endP=e=>{if(!down)return;down=false;if(busy)return;const a=cardAt(e.clientX,e.clientY);if(e.type==='pointerup'&&a&&ready){press(a);choose(a);}else{menu.dataset.p='';lean('');}};
+const endP=e=>{if(!down)return;down=false;if(busy)return;const a=cardAt(e.clientX,e.clientY)||menu.dataset.p;if(e.type==='pointerup'&&a&&ready){press(a);choose(a);}else{menu.dataset.p='';lean('');}};
 document.addEventListener('pointerup',endP);document.addEventListener('pointercancel',endP);
 document.querySelectorAll('[data-qgo]').forEach(b=>b.addEventListener('click',()=>{if(!ready||busy)return;press(b.dataset.qgo);choose(b.dataset.qgo);}));
 /* Code fehlt? Erst abfragen, dann rein */
 function need(a,go,cancel=()=>{}){
-  if(a==='k'){if(root)return go();gate('',{ok:go,back:cancel});}
-  else{if(SPS.root)return go();spGate(SPS.state==='gesperrt'?'Der Sp\\it-Code passt nicht mehr.':'',go,cancel);}
+  const k=a==='k';if(k?root:SPS.root)return go();
+  box0.classList.add('gated');
+  const ok=()=>{box0.classList.remove('gated');go();},bk=()=>{box0.classList.remove('gated');cancel();};
+  if(k)gate('',{ok,back:bk});else spGate(SPS.state==='gesperrt'?'Der Sp\\it-Code passt nicht mehr.':'',ok,bk);
 }
 const release=()=>{busy=false;menu.dataset.p='';lean('');};
 function choose(a){busy=true;need(a,()=>openApp(a==='s'),release);}
