@@ -507,6 +507,12 @@ table.cmp th:nth-child(2),table.cmp td:nth-child(2){text-align:left}
 #spgate .btn{width:100%}#spgate p{margin:0}
 @keyframes fadein{from{opacity:0}}
 #spgate .btn{background:#C50337;color:#fff;box-shadow:0 8px 24px rgba(197,3,55,.35)}#spgate .link{color:#FF8FA9}
+
+.slist>.grp{cursor:pointer;-webkit-tap-highlight-color:transparent}.slist>.grp:active{background:color-mix(in srgb,var(--card) 80%,#fff 6%)}
+.grp .gch{font-size:22px;line-height:1;transition:transform .3s cubic-bezier(.3,1.4,.5,1);margin-left:-4px}.grp[aria-expanded=true] .gch{transform:rotate(90deg)}
+.grp>span{flex:1;min-width:0}
+.slist>.swipe.sub{animation:gsub .35s cubic-bezier(.2,.8,.2,1) both}.swipe.sub .front.row{padding-left:30px;background:color-mix(in srgb,var(--card) 86%,#000);border-left:3px solid #C50337}
+@keyframes gsub{from{opacity:0;transform:translateY(-8px)}}
 /* ---------- Quitt: Intro und Startmenü ---------- */
 #quitt{position:fixed;inset:0;z-index:50;background:#08080c;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 #quitt[hidden]{display:none}
@@ -1656,18 +1662,31 @@ function whoTxt(e){
 const sortE=l=>l.slice().sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
 const dl=(e,m)=>(m===e.payer?e.amount:0)-(e.shares[m]||0);
 /* Zeilen nach Tagen gruppiert; mit eff steht statt des Betrags die Wirkung auf diese Person */
-function rowsHtml(list,eff){
-  let day='',h='';
+function rowsHtml(list,eff,force){
+  let day='',h='';const isK=e=>!eff&&typeof e.id==='string'&&e.id.startsWith('kl-'),done={};
+  const row=(e,sub)=>{
+    const d=eff?dl(e,eff):0,amt=eff?`<b class="amount num ${d>0?'pos':d<0?'neg':''}">${d>0?'+':''}${money2(d)}<small>von ${eur(e.amount)}</small></b>`:`<b class="amount num">${eur(e.amount)}</b>`;
+    return `<div class="swipe${sub?' sub':''}"><button class="trash" data-s="trash" data-id="${e.id}" aria-label="${esc(e.title)} löschen">${TRASH}</button><button class="pencil" data-s="edit" data-id="${e.id}" aria-label="${esc(e.title)} bearbeiten">${PENCIL}</button><div class="front row" data-s="peek" data-id="${e.id}" role="button" tabindex="0"><span>${esc(e.title)}<small>${whoTxt(e)}</small></span>${amt}</div></div>`;
+  };
   list.forEach(e=>{
     if(e.date!==day){h+=(day?'</div>':'')+`<h2>${dateDe(e.date)}</h2><div class="slist">`;day=e.date;}
-    const d=eff?dl(e,eff):0,amt=eff?`<b class="amount num ${d>0?'pos':d<0?'neg':''}">${d>0?'+':''}${money2(d)}<small>von ${eur(e.amount)}</small></b>`:`<b class="amount num">${eur(e.amount)}</b>`;
-    h+=`<div class="swipe"><button class="trash" data-s="trash" data-id="${e.id}" aria-label="${esc(e.title)} löschen">${TRASH}</button><button class="pencil" data-s="edit" data-id="${e.id}" aria-label="${esc(e.title)} bearbeiten">${PENCIL}</button><div class="front row" data-s="peek" data-id="${e.id}" role="button" tabindex="0"><span>${esc(e.title)}<small>${whoTxt(e)}</small></span>${amt}</div></div>`;
+    if(isK(e)){
+      const grp=list.filter(x=>isK(x)&&x.date===e.date);
+      if(grp.length>1){
+        if(done[e.date])return;done[e.date]=1;
+        const open=force||(sp.gopen&&sp.gopen[e.date]),sum=grp.reduce((q,x)=>q+x.amount,0);
+        h+=`<div class="grp" data-s="grp" data-d="${e.date}" role="button" tabindex="0" aria-expanded="${!!open}"><span>${esc(e.title)}<small>${grp.length} Buchungen</small></span><b class="amount num">${eur(sum)}</b><i class="chev gch">›</i></div>`;
+        if(open)grp.forEach(x=>{h+=row(x,true);});
+        return;
+      }
+    }
+    h+=row(e);
   });
   return h?h+'</div>':'';
 }
 function entryList(q){
   const t=q.toLowerCase().split(/\s+/).filter(Boolean),list=sortE(SPDATA.entries.filter(e=>{if(sp.mf&&!(e.type==='a'&&+e.date.slice(0,4)===sp.mf.y&&+e.date.slice(5,7)===sp.mf.i+1))return false;const h=hay(e);return t.every(x=>h.includes(x));}));
-  return rowsHtml(list)||`<div class="empty">${SPDATA.entries.length?'Nichts gefunden.':'Noch keine Einträge. Tippe unten auf „Neu“.'}</div>`;
+  return rowsHtml(list,null,t.length>0)||`<div class="empty">${SPDATA.entries.length?'Nichts gefunden.':'Noch keine Einträge. Tippe unten auf „Neu“.'}</div>`;
 }
 function peek(id){
   const e=SPDATA.entries.find(x=>x.id===id);if(!e||$('#spsheet'))return;
@@ -1921,6 +1940,7 @@ document.addEventListener('click',e=>{
     if(a==='nav'){sp.mf=null;sp.from=null;}
     if(to!==sp.tab||sp.settle){anim=(to==='s-over'||back)?'slide-l':'slide-r';sp.tab=to;sp.settle=false;render();moveBar();}return;
   }
+  if(a==='grp'){const d=b.dataset.d;sp.gopen=sp.gopen||{};sp.gopen[d]=!sp.gopen[d];const q=$('#spq');$('#splist').innerHTML=entryList(q?q.value:'');return;}
   if(a==='peek'){peek(b.dataset.id);return;}
   if(a==='sumclose')return closeSum();
   if(a==='edit'){const x=SPDATA.entries.find(y=>y.id===b.dataset.id);if(x)openForm(x.type,x);return;}
