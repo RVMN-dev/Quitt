@@ -519,6 +519,9 @@ table.cmp th:nth-child(2),table.cmp td:nth-child(2){text-align:left}
 .smode button[aria-selected=true]{color:#fff}
 .smode button[data-k=v][aria-selected=true]{background:linear-gradient(135deg,#E0194F,#99102F);box-shadow:0 4px 16px rgba(197,3,55,.4)}
 .smode button[data-k=b][aria-selected=true]{background:linear-gradient(135deg,#34c46e,#0e6b3a);box-shadow:0 4px 16px rgba(30,160,90,.4)}
+
+textarea.sfield.note{display:block;margin-top:8px;resize:none;min-height:56px;line-height:1.4;font-size:15px}
+.enote{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--fg);opacity:.9}
 /* ---------- Quitt: Intro und Startmenü ---------- */
 #quitt{position:fixed;inset:0;z-index:50;background:#08080c;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 #quitt[hidden]{display:none}
@@ -1663,7 +1666,7 @@ function renameMember(o,n){
 /* Suche: Titel, Namen und Datum in vielen Schreibweisen */
 function hay(e){
   const [y,m,d]=e.date.split('-'),n=+d,k=+m,ml=MON[k-1];
-  return [e.title,e.payer,...Object.keys(e.shares),`${n}.${k}.${y}`,`${d}.${m}.${y}`,`${n}.${k}.`,`${d}.${m}.`,`${n}.`,ml,ml.slice(0,3),y,e.date,dateDe(e.date)].join(' ').toLowerCase();
+  return [e.title,e.note||'',e.payer,...Object.keys(e.shares),`${n}.${k}.${y}`,`${d}.${m}.${y}`,`${n}.${k}.`,`${d}.${m}.`,`${n}.`,ml,ml.slice(0,3),y,e.date,dateDe(e.date)].join(' ').toLowerCase();
 }
 const nm=n=>`<b class="nm">${esc(n)}</b>`;
 function whoTxt(e){
@@ -1704,7 +1707,7 @@ function peek(id){
   const e=SPDATA.entries.find(x=>x.id===id);if(!e||$('#spsheet'))return;
   const ks=Object.keys(e.shares),pay=e.type==='pay',delta=m=>(m===e.payer?e.amount:0)-(e.shares[m]||0),ch=allN().filter(m=>delta(m));
   const el=document.createElement('div');el.id='spsheet';el.className='peek';
-  el.innerHTML=`<div class="scrim" data-s="sumclose"></div><div class="sheet" role="dialog" aria-label="Zusammenfassung"><div class="grab"></div><h1>${esc(e.title)}</h1><div class="each"><b class="num">${eur(e.amount)}</b><span class="mute">${dateDe(e.date)}</span></div>
+  el.innerHTML=`<div class="scrim" data-s="sumclose"></div><div class="sheet" role="dialog" aria-label="Zusammenfassung"><div class="grab"></div><h1>${esc(e.title)}</h1><div class="each"><b class="num">${eur(e.amount)}</b><span class="mute">${dateDe(e.date)}</span></div>${e.note?`<h2>Notiz</h2><p class="sumline enote">${esc(e.note)}</p>`:''}
   <h2>${pay?'Von':'Bezahlt von'}</h2><p class="sumline">${nm(e.payer)}</p>
   <h2>${pay?'An':'Für'}</h2>${pay?`<p class="sumline">${nm(ks[0])}</p>`:`<div class="slist">${ks.map(m=>`<div><span>${nm(m)}</span><span class="num">${eur(e.shares[m])}</span></div>`).join('')}</div>`}
   <h2>Saldo davor <i class="chev">→</i> danach</h2><div class="slist chg">${ch.map(m=>{const a1=balances()[m]||0,d=delta(m),a0=a1-d,cl=v=>v>0?'pos':v<0?'neg':'mute';return `<div><span>${nm(m)}<small class="num ${cl(d)}">${d>0?'+':'−'} ${eur(Math.abs(d))}</small></span><span class="sv"><span class="num ${cl(a0)}">${money2(a0)}</span><i class="chev">→</i><b class="num ${cl(a1)}">${money2(a1)}</b></span></div>`;}).join('')||'<div><span class="mute">Nichts</span></div>'}</div><p class="mute fine">Der Saldo ist das, was jemand noch zu bekommen hat. Minus heißt: schuldet noch.</p>
@@ -1731,8 +1734,8 @@ const rest=()=>cents()-Object.values(shares()).reduce((a,b)=>a+b,0);
 const ready=()=>cents()>0&&F.from&&F.for.length>0&&(F.type==='pay'?F.for[0]!==F.from:rest()===0);
 const forText=()=>F.for.length===fnames().length?'Alle '+F.for.length:F.for.length===1?F.for[0]:F.for.length+' Personen';
 function openForm(type,e){
-  F=e?{type:e.type,id:e.id,title:e.title,amount:money(e.amount),from:e.payer,for:Object.keys(e.shares),custom:null,date:e.date,more:false}
-     :{type,title:'',amount:'',from:'',for:type==='pay'?[]:SPDATA.members.slice(),custom:null,date:today(),more:false};
+  F=e?{type:e.type,id:e.id,title:e.title,note:e.note||'',amount:money(e.amount),from:e.payer,for:Object.keys(e.shares),custom:null,date:e.date,more:false}
+     :{type,title:'',note:'',amount:'',from:'',for:type==='pay'?[]:SPDATA.members.slice(),custom:null,date:today(),more:false};
   if(e&&e.type==='a'){const q=equalFor(e.amount,F.for);if(F.for.some(m=>q[m]!==e.shares[m])){F.custom={};F.for.forEach(m=>F.custom[m]=money(e.shares[m]));}}
   const el=document.createElement('div');el.id='spform';el.setAttribute('role','dialog');el.setAttribute('aria-label',e?'Eintrag bearbeiten':NAMES[type]);
   el.innerHTML='<div class="page main"></div>';$('#app').appendChild(el);drawMain();
@@ -1746,6 +1749,7 @@ function drawMain(){
   <label class="datepill"><span id="spdl">${dlabel(F.date)}</span><input type="date" id="spd" value="${F.date}" aria-label="Datum ändern"></label>
   <label class="bigamt"><input id="spa" inputmode="decimal" placeholder="0,00" value="${esc(F.amount)}" aria-label="Betrag" autocomplete="off"><span>€</span></label>
   ${pay?'':`<input class="sfield title" id="spt" placeholder="Titel" value="${esc(F.title)}" aria-label="Titel" autocomplete="off">`}
+  ${pay?'':`<textarea class="sfield note" id="spn" rows="2" maxlength="400" placeholder="Notiz (optional)" aria-label="Notiz">${esc(F.note||'')}</textarea>`}
   <div class="slist rows">${row('from',pay?'Von':'Bezahlt von',F.from)}${row('for',pay?'An':'Für',pay?F.for[0]||'':forText())}</div>
   ${pay?`<div class="eachcard"><span class="mute">Überweisung</span><b>${F.from&&F.for[0]?esc(F.from)+' → '+esc(F.for[0]):'–'}</b></div>`:(F.custom?`<div class="eachcard sharelist"><span class="mute">Anteile</span>${F.for.map(m=>{const c=cur(m);return `<div><span>${nm(m)}</span><span class="num">${pctText(c)} % = <b>${eur(c)}</b></span></div>`;}).join('')}<div class="tot"><span class="mute">Zusammen</span><b class="num">${eur(cents())}</b></div></div>`:`<div class="eachcard"><span class="mute">Für jeden</span><b class="num" id="speach" data-c="0">${eur(0)}</b></div>`)}`;
   updEach();
@@ -1821,7 +1825,7 @@ function drawRest(){
 const PIG=`<svg viewBox="0 0 240 170" aria-hidden="true" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="116" cy="94" rx="84" ry="56" fill="rgba(197,3,55,.16)"/><path d="M158 44l12-24 22 18" stroke="#C50337"/><path d="M36 92q-24-4-22-24 2-10 12-8" stroke="#C50337"/><path d="M78 144v18M154 144v18" stroke="#C50337" stroke-width="9"/><ellipse cx="204" cy="100" rx="20" ry="17" stroke="#C50337"/><path d="M199 100v.1M210 100v.1" stroke-width="6"/><path d="M178 78v.1" stroke-width="9"/><path d="M96 40h40" stroke="#C50337" stroke-width="7"/></svg>`;
 function saveEntry(){
   const edited=!!F.id,kind=F.type;
-  const old=F.id&&SPDATA.entries.find(x=>x.id===F.id),ent={id:F.id||uid(),ts:old?old.ts:Date.now(),type:F.type,title:F.title.trim()||{a:'Ausgabe',pay:'Überweisung'}[F.type],date:F.date,payer:F.from,amount:cents(),shares:F.type==='pay'?{[F.for[0]]:cents()}:shares()};
+  const old=F.id&&SPDATA.entries.find(x=>x.id===F.id),ent={id:F.id||uid(),ts:old?old.ts:Date.now(),type:F.type,title:F.title.trim()||{a:'Ausgabe',pay:'Überweisung'}[F.type],...((F.note||'').trim()?{note:F.note.trim()}:{}),date:F.date,payer:F.from,amount:cents(),shares:F.type==='pay'?{[F.for[0]]:cents()}:shares()};
   sp.before=balances();
   if(F.id)SPDATA.entries=SPDATA.entries.map(x=>x.id===F.id?ent:x);else SPDATA.entries.push(ent);
   spSave();
@@ -2002,6 +2006,7 @@ document.addEventListener('input',e=>{
   if(t.id==='spq'){$('#splist').innerHTML=entryList(t.value);return;}
   if(!F)return;
   if(t.id==='spt')F.title=t.value;
+  if(t.id==='spn'){F.note=t.value;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,140)+'px';return;}
   if(t.id==='spa'){F.amount=t.value;F.custom=null;updEach();}
   if(t.id==='spd'){F.date=t.value||today();$('#spdl').textContent=dlabel(F.date);}
   if(t.classList.contains('rng')){F.hint='';setShareCents(t.dataset.m,cents()*t.value/1000);paintRows();drawRest();}
