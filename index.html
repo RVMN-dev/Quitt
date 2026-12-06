@@ -513,6 +513,12 @@ table.cmp th:nth-child(2),table.cmp td:nth-child(2){text-align:left}
 .grp>span{flex:1;min-width:0}
 .slist>.swipe.sub{animation:gsub .35s cubic-bezier(.2,.8,.2,1) both}.swipe.sub .front.row{padding-left:30px;background:color-mix(in srgb,var(--card) 86%,#000);border-left:3px solid #C50337}
 @keyframes gsub{from{opacity:0;transform:translateY(-8px)}}
+
+.smode{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 14px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.smode button{padding:10px 8px;border-radius:99px;font-weight:600;font-size:14px;color:var(--mute);transition:background .45s ease,color .3s ease,box-shadow .45s ease}
+.smode button[aria-selected=true]{color:#fff}
+.smode button[data-k=v][aria-selected=true]{background:linear-gradient(135deg,#E0194F,#99102F);box-shadow:0 4px 16px rgba(197,3,55,.4)}
+.smode button[data-k=b][aria-selected=true]{background:linear-gradient(135deg,#34c46e,#0e6b3a);box-shadow:0 4px 16px rgba(30,160,90,.4)}
 /* ---------- Quitt: Intro und Startmenü ---------- */
 #quitt{position:fixed;inset:0;z-index:50;background:#08080c;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 #quitt[hidden]{display:none}
@@ -1522,9 +1528,12 @@ function overview(){
 }
 /* Stats: Balken wachsen von unten, Kreis füllt sich im Uhrzeigersinn, Tippen hebt eine Person hervor */
 const SHADES=n=>Array.from({length:n},(_,i)=>{const t=n<2?0:i/(n-1),a=[255,77,121],b=[120,4,40];return `rgb(${a.map((v,k)=>Math.round(v+(b[k]-v)*t)).join(',')})`;});
+const GSHADES=n=>Array.from({length:n},(_,i)=>{const t=n<2?0:i/(n-1),a=[134,239,172],b=[10,96,54];return `rgb(${a.map((v,k)=>Math.round(v+(b[k]-v)*t)).join(',')})`;});
 const GREYS=['#7A7480','#625D68','#4D4955','#3C3944'];
+/* sp.sm: 'b' = wer hat am meisten bezahlt, 'v' = wer hat am meisten verbraucht (Anteile) */
 function statRows(){
-  const A=SPDATA.entries.filter(e=>e.type==='a'),rows=allN().map(m=>({m,ex:!SPDATA.members.includes(m),v:A.reduce((q,e)=>q+(e.shares[m]||0),0),n:A.filter(e=>e.shares[m]).length})).filter(x=>!x.ex||x.v>0).sort((a,b)=>b.v-a.v);
+  const bz=sp.sm!=='v',A=SPDATA.entries.filter(e=>e.type==='a'),val=(m)=>A.reduce((q,e)=>q+(bz?(e.payer===m?e.amount:0):(e.shares[m]||0)),0),cnt=m=>A.filter(e=>bz?e.payer===m:e.shares[m]).length;
+  const rows=allN().map(m=>({m,ex:!SPDATA.members.includes(m),v:val(m),n:cnt(m)})).filter(x=>!x.ex||x.v>0).sort((a,b)=>b.v-a.v);
   return {rows,total:rows.reduce((q,x)=>q+x.v,0)};
 }
 const curY=()=>+today().slice(0,4),curM=()=>+today().slice(5,7);
@@ -1540,8 +1549,8 @@ function monthRows(y){
   return {r,total:r.reduce((q,x)=>q+x.v,0)};
 }
 function stats(){
-  sp.chart='pie';sp.yopen=sp.yopen||{};
-  return `<h1>Stats</h1><div id="chart"></div><p id="cinfo" class="cinfo" role="status" aria-live="polite"></p>`+yearsList().map(y=>`<button class="yearbtn" data-s="year" data-y="${y}" aria-expanded="${!!sp.yopen[y]}"><span>Jahr ${y}</span><b class="num">${eur(monthRows(y).total)}</b><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="months" id="months-${y}"></div>`).join('');
+  sp.chart='pie';sp.yopen=sp.yopen||{};if(!sp.sm)sp.sm='b';
+  return `<h1>Stats</h1><div class="smode" role="tablist">${[['b','Bezahlt'],['v','Verbraucht']].map(([k,l])=>`<button role="tab" data-s="smode" data-k="${k}" aria-selected="${sp.sm===k}">${l}</button>`).join('')}</div><div id="chart"></div><p id="cinfo" class="cinfo" role="status" aria-live="polite"></p>`+yearsList().map(y=>`<button class="yearbtn" data-s="year" data-y="${y}" aria-expanded="${!!sp.yopen[y]}"><span>Jahr ${y}</span><b class="num">${eur(monthRows(y).total)}</b><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="months" id="months-${y}"></div>`).join('');
 }
 function drawMonths(y){
   const box=$('#months-'+y);if(!box)return;box.innerHTML='';if(!sp.yopen[y])return;
@@ -1562,18 +1571,21 @@ function paintMonth(){
     if(was!==key&&!reduced())info.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
   });
 }
-function initStats(){
-  const box=$('#chart');if(!box)return;const {rows,total}=statRows();
+let lastGeo=null;
+function initStats(morph){
+  const box=$('#chart');if(!box)return;const {rows,total}=statRows(),old=morph?lastGeo:null;lastGeo=null;
   if(sp.sel&&!rows.some(x=>x.m===sp.sel))sp.sel=null;
   if(!total){box.innerHTML='<div class="empty">Noch keine Ausgaben.</div>';return;}
-  const act=rows.filter(x=>!x.ex),sh=SHADES(act.length);let ai=0,gi=0;const cols=rows.map(x=>x.ex?GREYS[Math.min(gi++,GREYS.length-1)]:sh[ai++]),anim=!reduced();
+  const act=rows.filter(x=>!x.ex),sh=(sp.sm==='v'?SHADES:GSHADES)(act.length);let ai=0,gi=0;const cols=rows.map(x=>x.ex?GREYS[Math.min(gi++,GREYS.length-1)]:sh[ai++]),anim=!reduced();
   {
     const R=78,C=2*Math.PI*R;let acc=0;
     const sg=rows.map((x,i)=>{const f=x.v/total,start=acc*C,mid=(acc+f/2)*2*Math.PI;acc+=f;return {x,f,len:Math.max(0,f*C-4),off:start+2,dx:Math.sin(mid)*9,dy:-Math.cos(mid)*9,col:cols[i]};});
     box.innerHTML=`<div class="pie"><svg viewBox="0 0 220 220" aria-hidden="true">${sg.map(g=>`<g class="seg" data-s="csel" data-m="${esc(g.x.m)}" style="--dx:${g.dx}px;--dy:${g.dy}px"><circle cx="110" cy="110" r="${R}" fill="none" stroke="${g.col}" stroke-width="34" stroke-dasharray="${g.len} ${C}" stroke-dashoffset="${-g.off}" transform="rotate(-90 110 110)"/></g>`).join('')}</svg><div class="pc2"><small id="pl">Gesamt</small><b id="pv" class="num" data-c="0">${eur(0)}</b><small id="pp"></small></div></div>
     <div class="legend">${sg.map(g=>`<button class="lg" data-s="csel" data-m="${esc(g.x.m)}"><i style="background:${g.col}"></i><span>${esc(g.x.m)}${g.x.ex?' <small class="mute">ehem.</small>':''}</span><b class="num">${eur(g.x.v)}</b><small class="num">${Math.round(g.f*100)} %</small></button>`).join('')}</div>`;
     const cs=[...box.querySelectorAll('.seg circle')];
-    cs.forEach((c,i)=>{const g=sg[i],del=sg.slice(0,i).reduce((q,y)=>q+y.f,0)*750;if(anim)c.animate([{strokeDasharray:`0 ${C}`},{strokeDasharray:`${g.len} ${C}`}],{duration:Math.max(120,g.f*750),delay:del+120,easing:'linear',fill:'backwards'});});
+    lastGeo={};sg.forEach(g=>{lastGeo[g.x.m]={len:g.len,off:g.off,col:g.col};});
+    const dots=[...box.querySelectorAll('.lg i')];
+    cs.forEach((c,i)=>{const g=sg[i],del=sg.slice(0,i).reduce((q,y)=>q+y.f,0)*750,o=old&&old[g.x.m];if(o&&anim){const k=[{stroke:o.col,strokeDasharray:`${o.len} ${C}`,strokeDashoffset:-o.off},{stroke:g.col,strokeDasharray:`${g.len} ${C}`,strokeDashoffset:-g.off}],t={duration:700,easing:'cubic-bezier(.4,0,.2,1)'};c.animate(k,t);dots[i].animate([{background:o.col},{background:g.col}],t);return;}if(old&&anim){c.animate([{opacity:0},{opacity:1}],{duration:500});return;}if(anim)c.animate([{strokeDasharray:`0 ${C}`},{strokeDasharray:`${g.len} ${C}`}],{duration:Math.max(120,g.f*750),delay:del+120,easing:'linear',fill:'backwards'});});
     tween($('#pv'),total);
   }
   paintSel();Object.keys(sp.yopen||{}).forEach(y=>drawMonths(+y));
@@ -1582,7 +1594,7 @@ function paintSel(){
   const {rows,total}=statRows(),sel=sp.sel,x=rows.find(y=>y.m===sel),box=$('#chart');if(!box)return;
   box.querySelectorAll('[data-m]').forEach(el=>{const on=el.dataset.m===sel;el.classList.toggle('sel',on);el.classList.toggle('dim',!!sel&&!on);if(el.classList.contains('seg'))el.style.transform=on?'translate(var(--dx),var(--dy))':'none';});
   const info=$('#cinfo');
-  if(info)info.innerHTML=x?`${nm(x.m)}${x.ex?' <small class="mute">ehem.</small>':''} · <b class="num">${eur(x.v)}</b> · ${Math.round(x.v/total*1000)/10} % vom Gesamten · ${x.n} ${x.n===1?'Ausgabe':'Ausgaben'}`:`Tippe auf ${sp.chart==='pie'?'ein Segment':'einen Balken'} für Details.`;
+  if(info)info.innerHTML=x?`${nm(x.m)}${x.ex?' <small class="mute">ehem.</small>':''} · <b class="num">${eur(x.v)}</b> · ${Math.round(x.v/total*1000)/10} % vom Gesamten · ${x.n} ${x.n===1?'Ausgabe':'Ausgaben'} ${sp.sm==='v'?'beteiligt':'bezahlt'}`:`Tippe auf ${sp.chart==='pie'?'ein Segment':'einen Balken'} für Details.`;
   if(info&&!reduced())info.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
   if(sp.chart==='pie'&&$('#pl')){$('#pl').textContent=x?x.m:'Gesamt';tween($('#pv'),x?x.v:total);$('#pp').textContent=x?`${Math.round(x.v/total*1000)/10} %`:'';}
 }
@@ -1916,6 +1928,7 @@ document.addEventListener('click',e=>{
   if(a==='person'){closePop();sp.p={name:m,t:'a'};sp.tab='person';anim='slide-r';render();moveBar();return;}
   if(a==='ptab'){sp.p.t=b.dataset.t;document.querySelectorAll('.seg [data-s=ptab]').forEach(x=>x.setAttribute('aria-selected',x===b));const body=$('#pbody');body.innerHTML=personBody();if(!reduced())body.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});return;}
   if(a==='csel'){sp.sel=sp.sel===m?null:m;paintSel();return;}
+  if(a==='smode'){const k=b.dataset.k;if(sp.sm===k)return;sp.sm=k;document.querySelectorAll('.smode button').forEach(x=>x.setAttribute('aria-selected',x.dataset.k===k));$('.smode').dataset.k=k;initStats(true);return;}
   if(a==='year'){const y=+b.dataset.y;sp.yopen=sp.yopen||{};sp.yopen[y]=!sp.yopen[y];if(!sp.yopen[y]&&sp.msel&&sp.msel.y===y)sp.msel=null;b.setAttribute('aria-expanded',!!sp.yopen[y]);drawMonths(y);return;}
   if(a==='msel'){const y=+b.dataset.y,i=+b.dataset.i;sp.msel=sp.msel&&sp.msel.y===y&&sp.msel.i===i?null:{y,i};paintMonth();return;}
   if(a==='rmperson'){
