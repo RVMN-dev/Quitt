@@ -524,6 +524,13 @@ textarea.sfield.note{display:block;margin-top:8px;resize:none;min-height:56px;li
 .enote{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--fg);opacity:.9}
 
 nav button .lbl{white-space:nowrap;display:block}nav button .lbl b{display:inline}
+
+.sech{margin:30px 0 10px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.sech:first-of-type{margin-top:18px}
+.subh{margin:22px 0 6px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.pbox{margin-top:6px}.months .pbox{margin-top:14px}
+.hint{font-size:13px;opacity:.75}
+.mrow.top .mb{box-shadow:0 0 14px rgba(255,176,32,.5)}.mrow.top .mn::after{content:'★';color:#FFB020;margin-left:3px;font-size:11px}.mn{white-space:nowrap}
+.months .empty{padding:18px 0}
 /* ---------- Quitt: Intro und Startmenü ---------- */
 #quitt{position:fixed;inset:0;z-index:50;background:#08080c;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 #quitt[hidden]{display:none}
@@ -1536,8 +1543,8 @@ const SHADES=n=>Array.from({length:n},(_,i)=>{const t=n<2?0:i/(n-1),a=[255,77,12
 const GSHADES=n=>Array.from({length:n},(_,i)=>{const t=n<2?0:i/(n-1),a=[134,239,172],b=[10,96,54];return `rgb(${a.map((v,k)=>Math.round(v+(b[k]-v)*t)).join(',')})`;});
 const GREYS=['#7A7480','#625D68','#4D4955','#3C3944'];
 /* sp.sm: 'b' = wer hat am meisten bezahlt, 'v' = wer hat am meisten verbraucht (Anteile) */
-function statRows(){
-  const bz=sp.sm!=='v',A=SPDATA.entries.filter(e=>e.type==='a'),val=(m)=>A.reduce((q,e)=>q+(bz?(e.payer===m?e.amount:0):(e.shares[m]||0)),0),cnt=m=>A.filter(e=>bz?e.payer===m:e.shares[m]).length;
+function statRows(y){
+  const bz=sp.sm!=='v',A=SPDATA.entries.filter(e=>e.type==='a'&&(!y||+e.date.slice(0,4)===y)),val=(m)=>A.reduce((q,e)=>q+(bz?(e.payer===m?e.amount:0):(e.shares[m]||0)),0),cnt=m=>A.filter(e=>bz?e.payer===m:e.shares[m]).length;
   const rows=allN().map(m=>({m,ex:!SPDATA.members.includes(m),v:val(m),n:cnt(m)})).filter(x=>!x.ex||x.v>0).sort((a,b)=>b.v-a.v);
   return {rows,total:rows.reduce((q,x)=>q+x.v,0)};
 }
@@ -1554,54 +1561,72 @@ function monthRows(y){
   return {r,total:r.reduce((q,x)=>q+x.v,0)};
 }
 function stats(){
-  sp.chart='pie';sp.yopen=sp.yopen||{};if(!sp.sm)sp.sm='b';
-  return `<h1>Stats</h1><div class="smode" role="tablist">${[['b','Bezahlt'],['v','Verbraucht']].map(([k,l])=>`<button role="tab" data-s="smode" data-k="${k}" aria-selected="${sp.sm===k}">${l}</button>`).join('')}</div><div id="chart"></div><p id="cinfo" class="cinfo" role="status" aria-live="polite"></p>`+yearsList().map(y=>`<button class="yearbtn" data-s="year" data-y="${y}" aria-expanded="${!!sp.yopen[y]}"><span>Jahr ${y}</span><b class="num">${eur(monthRows(y).total)}</b><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="months" id="months-${y}"></div>`).join('');
+  sp.yopen=sp.yopen||{};if(!sp.sm)sp.sm='b';
+  return `<h1>Stats</h1><div class="smode" role="tablist">${[['b','Bezahlt'],['v','Verbraucht']].map(([k,l])=>`<button role="tab" data-s="smode" data-k="${k}" aria-selected="${sp.sm===k}">${l}</button>`).join('')}</div>
+  <h2 class="sech">Gesamt</h2>${pieBox('all')}
+  <h2 class="sech">Alle Monate</h2><div class="months" id="months-0"></div>
+  <h2 class="sech">Nach Jahr</h2>`+yearsList().map(y=>`<button class="yearbtn" data-s="year" data-y="${y}" aria-expanded="${!!sp.yopen[y]}"><span>Jahr ${y}</span><b class="num">${eur(monthRows(y).total)}</b><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="months" id="months-${y}"></div>`).join('');
 }
-function drawMonths(y){
-  const box=$('#months-'+y);if(!box)return;box.innerHTML='';if(!sp.yopen[y])return;
-  const {r,total}=monthRows(y),max=Math.max(1,...r.map(x=>x.v)),anim=!reduced();
-  box.innerHTML=r.map((x,i)=>`<button class="mrow" data-s="msel" data-y="${y}" data-i="${i}"><span class="mn">${MON[i].slice(0,3)}</span><span class="mt"><i class="mb" style="width:${x.v/max*100}%"></i><b class="num mv" style="${x.v/max>.6?`right:calc(${100-x.v/max*100}% + 8px)`:`left:calc(${x.v/max*100}% + 8px)`}">${eur(x.v)}</b></span></button>`).join('')+`<p id="minfo-${y}" class="cinfo minfo"></p>`;
-  if(anim)box.querySelectorAll('.mb').forEach((el,i)=>el.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:620,delay:i*60,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}));
-  box.querySelectorAll('.mrow').forEach((el,i)=>{if(!anim)return;const v=el.querySelector('.mv');v.style.opacity=0;setTimeout(()=>{v.style.opacity=1;tween(v,r[i].v);},i*60+200);});
+/* Monatsliste: sec 0 = alle Monate nacheinander, sonst die Monate eines Jahres */
+function monthList(sec){
+  if(sec)return monthRows(sec).r.map((x,i)=>({...x,y:sec,i,lab:MON[i].slice(0,3)}));
+  const A=SPDATA.entries.filter(e=>e.type==='a');if(!A.length)return [];
+  const ds=A.map(e=>e.date.slice(0,7)).sort(),now=today().slice(0,7),last=ds[ds.length-1]>now?ds[ds.length-1]:now,out=[];
+  let y=+ds[0].slice(0,4),m=+ds[0].slice(5,7);const ey=+last.slice(0,4),em=+last.slice(5,7);
+  while(y<ey||(y===ey&&m<=em)){const L=A.filter(e=>+e.date.slice(0,4)===y&&+e.date.slice(5,7)===m);out.push({n:MON[m-1],v:L.reduce((q,e)=>q+e.amount,0),c:L.length,y,i:m-1,lab:MON[m-1].slice(0,3)+' '+String(y).slice(2)});if(++m>12){m=1;y++;}}
+  return out;
+}
+const openSecs=()=>[0,...Object.keys(sp.yopen||{}).filter(y=>sp.yopen[y]).map(Number)];
+function drawMonths(sec){
+  const box=$('#months-'+sec);if(!box)return;box.innerHTML='';if(sec&&!sp.yopen[sec])return;
+  const r=monthList(sec),max=Math.max(1,...r.map(x=>x.v)),top=r.findIndex(x=>x.v===max&&x.v>0),anim=!reduced();
+  if(!r.length||!r.some(x=>x.v>0)){box.innerHTML=sec?'<div class="empty">In diesem Jahr gibt es noch keine Ausgaben.</div>':'<div class="empty">Noch keine Ausgaben.</div>';return;}
+  box.innerHTML=(sec?`${pieBox('y'+sec)}<h3 class="subh">Monate ${sec}</h3>`:'')+r.map((x,i)=>`<button class="mrow${i===top?' top':''}" data-s="msel" data-sec="${sec}" data-y="${x.y}" data-i="${x.i}"><span class="mn" style="width:${sec?34:58}px">${x.lab}</span><span class="mt"><i class="mb" style="width:${x.v/max*100}%"></i><b class="num mv" style="${x.v/max>.6?`right:calc(${100-x.v/max*100}% + 8px)`:`left:calc(${x.v/max*100}% + 8px)`}">${eur(x.v)}</b></span></button>`).join('')+`<p id="minfo-${sec}" class="cinfo minfo"></p>`;
+  if(sec)drawPie('y'+sec);
+  if(anim)box.querySelectorAll('.mb').forEach((el,i)=>el.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:620,delay:Math.min(i,14)*60,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}));
+  box.querySelectorAll('.mrow').forEach((el,i)=>{if(!anim)return;const v=el.querySelector('.mv');v.style.opacity=0;setTimeout(()=>{v.style.opacity=1;tween(v,r[i].v);},Math.min(i,14)*60+200);});
   paintMonth();
 }
 function paintMonth(){
   const ms=sp.msel;
-  Object.keys(sp.yopen||{}).filter(y=>sp.yopen[y]).map(Number).forEach(y=>{
-    const {r,total}=monthRows(y),i=ms&&ms.y===y?ms.i:null,x=i!=null?r[i]:null,info=$('#minfo-'+y);if(!info)return;
-    document.querySelectorAll(`#months-${y} .mrow`).forEach((el,k)=>{el.classList.toggle('sel',k===i);el.classList.toggle('dim',i!=null&&k!==i);});
-    const was=info.dataset.k,key=x?y+'-'+i:'';
-    info.innerHTML=x?`${MON[i]} · <button class="mgo num" data-s="mgo">${eur(x.v)} ›</button> · ${total?Math.round(x.v/total*1000)/10:0} % vom Jahr · ${x.c} ${x.c===1?'Ausgabe':'Ausgaben'}`:'Tippe auf einen Monat für Details.';
+  openSecs().forEach(sec=>{
+    const r=monthList(sec),total=r.reduce((q,x)=>q+x.v,0),info=$('#minfo-'+sec);if(!info)return;
+    const k=ms&&ms.sec===sec?r.findIndex(x=>x.y===ms.y&&x.i===ms.i):-1,x=k>=0?r[k]:null;
+    document.querySelectorAll(`#months-${sec} .mrow`).forEach((el,j)=>{el.classList.toggle('sel',j===k);el.classList.toggle('dim',k>=0&&j!==k);});
+    const best=r.reduce((q,z)=>z.v>(q?q.v:0)?z:q,null),was=info.dataset.k,key=x?sec+'-'+k:'';
+    info.innerHTML=x?`${MON[x.i]} ${x.y} · <button class="mgo num" data-s="mgo">${eur(x.v)} ›</button> · ${total?Math.round(x.v/total*1000)/10:0} % ${sec?'vom Jahr':'vom Gesamten'} · ${x.c} ${x.c===1?'Ausgabe':'Ausgaben'}`:(best?`Meiste Ausgaben: <b>${MON[best.i]}${sec?'':' '+best.y}</b> · <b class="num">${eur(best.v)}</b><br><span class="hint">Tippe auf einen Monat für Details.</span>`:'');
     info.dataset.k=key;
     if(was!==key&&!reduced())info.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
   });
 }
-let lastGeo=null;
-function initStats(morph){
-  const box=$('#chart');if(!box)return;const {rows,total}=statRows(),old=morph?lastGeo:null;lastGeo=null;
-  if(sp.sel&&!rows.some(x=>x.m===sp.sel))sp.sel=null;
-  if(!total){box.innerHTML='<div class="empty">Noch keine Ausgaben.</div>';return;}
+/* Kreisdiagramme: 'all' = gesamt, 'y2026' = ein Jahr; jedes merkt sich sein eigenes Segment */
+const PIES={},pieYear=key=>key==='all'?0:+key.slice(1);
+const pieBox=key=>`<div class="pbox" data-pk="${key}"><div class="pchart"></div><p class="cinfo" role="status" aria-live="polite"></p></div>`;
+function drawPie(key,morph){
+  const wrap=document.querySelector(`.pbox[data-pk="${key}"]`);if(!wrap)return;
+  const box=wrap.querySelector('.pchart'),st=PIES[key]||(PIES[key]={sel:null,geo:null}),{rows,total}=statRows(pieYear(key)),old=morph?st.geo:null;st.geo=null;
+  if(st.sel&&!rows.some(x=>x.m===st.sel))st.sel=null;
+  if(!total){box.innerHTML='<div class="empty">Noch keine Ausgaben.</div>';wrap.querySelector('.cinfo').textContent='';return;}
   const act=rows.filter(x=>!x.ex),sh=(sp.sm==='v'?SHADES:GSHADES)(act.length);let ai=0,gi=0;const cols=rows.map(x=>x.ex?GREYS[Math.min(gi++,GREYS.length-1)]:sh[ai++]),anim=!reduced();
-  {
-    const R=78,C=2*Math.PI*R;let acc=0;
-    const sg=rows.map((x,i)=>{const f=x.v/total,start=acc*C,mid=(acc+f/2)*2*Math.PI;acc+=f;return {x,f,len:Math.max(0,f*C-4),off:start+2,dx:Math.sin(mid)*9,dy:-Math.cos(mid)*9,col:cols[i]};});
-    box.innerHTML=`<div class="pie"><svg viewBox="0 0 220 220" aria-hidden="true">${sg.map(g=>`<g class="seg" data-s="csel" data-m="${esc(g.x.m)}" style="--dx:${g.dx}px;--dy:${g.dy}px"><circle cx="110" cy="110" r="${R}" fill="none" stroke="${g.col}" stroke-width="34" stroke-dasharray="${g.len} ${C}" stroke-dashoffset="${-g.off}" transform="rotate(-90 110 110)"/></g>`).join('')}</svg><div class="pc2"><small id="pl">Gesamt</small><b id="pv" class="num" data-c="0">${eur(0)}</b><small id="pp"></small></div></div>
-    <div class="legend">${sg.map(g=>`<button class="lg" data-s="csel" data-m="${esc(g.x.m)}"><i style="background:${g.col}"></i><span>${esc(g.x.m)}${g.x.ex?' <small class="mute">ehem.</small>':''}</span><b class="num">${eur(g.x.v)}</b><small class="num">${Math.round(g.f*100)} %</small></button>`).join('')}</div>`;
-    const cs=[...box.querySelectorAll('.seg circle')];
-    lastGeo={};sg.forEach(g=>{lastGeo[g.x.m]={len:g.len,off:g.off,col:g.col};});
-    const dots=[...box.querySelectorAll('.lg i')];
-    cs.forEach((c,i)=>{const g=sg[i],del=sg.slice(0,i).reduce((q,y)=>q+y.f,0)*750,o=old&&old[g.x.m];if(o&&anim){const k=[{stroke:o.col,strokeDasharray:`${o.len} ${C}`,strokeDashoffset:-o.off},{stroke:g.col,strokeDasharray:`${g.len} ${C}`,strokeDashoffset:-g.off}],t={duration:700,easing:'cubic-bezier(.4,0,.2,1)'};c.animate(k,t);dots[i].animate([{background:o.col},{background:g.col}],t);return;}if(old&&anim){c.animate([{opacity:0},{opacity:1}],{duration:500});return;}if(anim)c.animate([{strokeDasharray:`0 ${C}`},{strokeDasharray:`${g.len} ${C}`}],{duration:Math.max(120,g.f*750),delay:del+120,easing:'linear',fill:'backwards'});});
-    tween($('#pv'),total);
-  }
-  paintSel();Object.keys(sp.yopen||{}).forEach(y=>drawMonths(+y));
+  const R=78,C=2*Math.PI*R;let acc=0;
+  const sg=rows.map((x,i)=>{const f=x.v/total,start=acc*C,mid=(acc+f/2)*2*Math.PI;acc+=f;return {x,f,len:Math.max(0,f*C-4),off:start+2,dx:Math.sin(mid)*9,dy:-Math.cos(mid)*9,col:cols[i]};});
+  box.innerHTML=`<div class="pie"><svg viewBox="0 0 220 220" aria-hidden="true">${sg.map(g=>`<g class="seg" data-s="csel" data-m="${esc(g.x.m)}" style="--dx:${g.dx}px;--dy:${g.dy}px"><circle cx="110" cy="110" r="${R}" fill="none" stroke="${g.col}" stroke-width="34" stroke-dasharray="${g.len} ${C}" stroke-dashoffset="${-g.off}" transform="rotate(-90 110 110)"/></g>`).join('')}</svg><div class="pc2"><small class="pl">${key==='all'?'Gesamt':key.slice(1)}</small><b class="pv num" data-c="0">${eur(0)}</b><small class="pp"></small></div></div>
+  <div class="legend">${sg.map(g=>`<button class="lg" data-s="csel" data-m="${esc(g.x.m)}"><i style="background:${g.col}"></i><span>${esc(g.x.m)}${g.x.ex?' <small class="mute">ehem.</small>':''}</span><b class="num">${eur(g.x.v)}</b><small class="num">${Math.round(g.f*100)} %</small></button>`).join('')}</div>`;
+  const cs=[...box.querySelectorAll('.seg circle')],dots=[...box.querySelectorAll('.lg i')];
+  st.geo={};sg.forEach(g=>{st.geo[g.x.m]={len:g.len,off:g.off,col:g.col};});
+  cs.forEach((c,i)=>{const g=sg[i],del=sg.slice(0,i).reduce((q,y)=>q+y.f,0)*750,o=old&&old[g.x.m];if(o&&anim){const k=[{stroke:o.col,strokeDasharray:`${o.len} ${C}`,strokeDashoffset:-o.off},{stroke:g.col,strokeDasharray:`${g.len} ${C}`,strokeDashoffset:-g.off}],t={duration:700,easing:'cubic-bezier(.4,0,.2,1)'};c.animate(k,t);dots[i].animate([{background:o.col},{background:g.col}],t);return;}if(old&&anim){c.animate([{opacity:0},{opacity:1}],{duration:500});return;}if(anim)c.animate([{strokeDasharray:`0 ${C}`},{strokeDasharray:`${g.len} ${C}`}],{duration:Math.max(120,g.f*750),delay:del+120,easing:'linear',fill:'backwards'});});
+  tween(box.querySelector('.pv'),total);
+  paintSel(key);
 }
-function paintSel(){
-  const {rows,total}=statRows(),sel=sp.sel,x=rows.find(y=>y.m===sel),box=$('#chart');if(!box)return;
+function initStats(){drawPie('all');openSecs().forEach(drawMonths);}
+function paintSel(key){
+  const wrap=document.querySelector(`.pbox[data-pk="${key}"]`);if(!wrap)return;
+  const st=PIES[key]||{},{rows,total}=statRows(pieYear(key)),sel=st.sel,x=rows.find(y=>y.m===sel),box=wrap.querySelector('.pchart');
   box.querySelectorAll('[data-m]').forEach(el=>{const on=el.dataset.m===sel;el.classList.toggle('sel',on);el.classList.toggle('dim',!!sel&&!on);if(el.classList.contains('seg'))el.style.transform=on?'translate(var(--dx),var(--dy))':'none';});
-  const info=$('#cinfo');
-  if(info)info.innerHTML=x?`${nm(x.m)}${x.ex?' <small class="mute">ehem.</small>':''} · <b class="num">${eur(x.v)}</b> · ${Math.round(x.v/total*1000)/10} % vom Gesamten · ${x.n} ${x.n===1?'Ausgabe':'Ausgaben'} ${sp.sm==='v'?'beteiligt':'bezahlt'}`:`Tippe auf ${sp.chart==='pie'?'ein Segment':'einen Balken'} für Details.`;
-  if(info&&!reduced())info.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
-  if(sp.chart==='pie'&&$('#pl')){$('#pl').textContent=x?x.m:'Gesamt';tween($('#pv'),x?x.v:total);$('#pp').textContent=x?`${Math.round(x.v/total*1000)/10} %`:'';}
+  const info=wrap.querySelector('.cinfo'),top=rows[0];
+  if(info){info.innerHTML=x?`${nm(x.m)}${x.ex?' <small class="mute">ehem.</small>':''} · <b class="num">${eur(x.v)}</b> · ${Math.round(x.v/total*1000)/10} % ${key==='all'?'vom Gesamten':'vom Jahr'} · ${x.n} ${x.n===1?'Ausgabe':'Ausgaben'} ${sp.sm==='v'?'beteiligt':'bezahlt'}`:(top&&top.v>0?`${sp.sm==='v'?'Am meisten verbraucht':'Am meisten bezahlt'}: <b>${nm(top.m)}</b> · <b class="num">${eur(top.v)}</b><br><span class="hint">Tippe auf ein Segment für Details.</span>`:'');
+    if(!reduced())info.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});}
+  const pl=box.querySelector('.pl');if(pl){pl.textContent=x?x.m:(key==='all'?'Gesamt':key.slice(1));tween(box.querySelector('.pv'),x?x.v:total);box.querySelector('.pp').textContent=x?`${Math.round(x.v/total*1000)/10} %`:'';}
 }
 const personList=(n,k)=>SPDATA.entries.filter(e=>k==='a'?e.type==='a'&&e.payer===n:k==='pay'?e.type==='pay'&&e.payer===n:(e.payer===n||n in e.shares));
 const personBody=()=>{const n=sp.p.name,k=sp.p.t,h=rowsHtml(sortE(personList(n,k)),k==='inv'?n:null);return h||`<div class="empty">${k==='a'?'Noch keine Ausgaben bezahlt.':k==='pay'?'Noch keine Überweisungen verschickt.':'Noch an nichts beteiligt.'}</div>`;};
@@ -1662,7 +1687,7 @@ const members=()=>{const b=balances();return `<h1>Mitglieder</h1><div class="sli
 function renameMember(o,n){
   SPDATA.members=SPDATA.members.map(x=>x===o?n:x);
   SPDATA.entries.forEach(e=>{if(e.payer===o)e.payer=n;if(o in e.shares){e.shares[n]=e.shares[o];delete e.shares[o];}});
-  if(sp.sel===o)sp.sel=n;if(sp.p&&sp.p.name===o)sp.p.name=n;
+  Object.values(PIES).forEach(t=>{if(t.sel===o)t.sel=n;});if(sp.p&&sp.p.name===o)sp.p.name=n;
 }
 
 /* Suche: Titel, Namen und Datum in vielen Schreibweisen */
@@ -1933,10 +1958,10 @@ document.addEventListener('click',e=>{
   if(a==='home'){sp.tab='s-over';sp.settle=false;anim='slide-l';render();moveBar();return;}
   if(a==='person'){closePop();sp.p={name:m,t:'a'};sp.tab='person';anim='slide-r';render();moveBar();return;}
   if(a==='ptab'){sp.p.t=b.dataset.t;document.querySelectorAll('.seg [data-s=ptab]').forEach(x=>x.setAttribute('aria-selected',x===b));const body=$('#pbody');body.innerHTML=personBody();if(!reduced())body.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});return;}
-  if(a==='csel'){sp.sel=sp.sel===m?null:m;paintSel();return;}
-  if(a==='smode'){const k=b.dataset.k;if(sp.sm===k)return;sp.sm=k;document.querySelectorAll('.smode button').forEach(x=>x.setAttribute('aria-selected',x.dataset.k===k));$('.smode').dataset.k=k;initStats(true);return;}
-  if(a==='year'){const y=+b.dataset.y;sp.yopen=sp.yopen||{};sp.yopen[y]=!sp.yopen[y];if(!sp.yopen[y]&&sp.msel&&sp.msel.y===y)sp.msel=null;b.setAttribute('aria-expanded',!!sp.yopen[y]);drawMonths(y);return;}
-  if(a==='msel'){const y=+b.dataset.y,i=+b.dataset.i;sp.msel=sp.msel&&sp.msel.y===y&&sp.msel.i===i?null:{y,i};paintMonth();return;}
+  if(a==='csel'){const pk=b.closest('.pbox').dataset.pk,st=PIES[pk]||(PIES[pk]={});st.sel=st.sel===b.dataset.m?null:b.dataset.m;paintSel(pk);return;}
+  if(a==='smode'){const k=b.dataset.k;if(sp.sm===k)return;sp.sm=k;document.querySelectorAll('.smode button').forEach(x=>x.setAttribute('aria-selected',x.dataset.k===k));$('.smode').dataset.k=k;openSecs().forEach(c=>{if(c)drawPie('y'+c,true);});drawPie('all',true);return;}
+  if(a==='year'){const y=+b.dataset.y;sp.yopen=sp.yopen||{};sp.yopen[y]=!sp.yopen[y];if(!sp.yopen[y]&&sp.msel&&sp.msel.sec===y)sp.msel=null;b.setAttribute('aria-expanded',!!sp.yopen[y]);drawMonths(y);return;}
+  if(a==='msel'){const sec=+b.dataset.sec,y=+b.dataset.y,i=+b.dataset.i;sp.msel=sp.msel&&sp.msel.sec===sec&&sp.msel.y===y&&sp.msel.i===i?null:{sec,y,i};paintMonth();return;}
   if(a==='rmperson'){
     const n=m,bal=balances()[n]||0;
     if(SPDATA.members.length<=2){sp.msg='Es müssen mindestens 2 Personen bleiben.';render();$('#scroll').scrollTop=0;return;}
@@ -1944,7 +1969,7 @@ document.addEventListener('click',e=>{
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sicher?';b.classList.add('sure');clearTimeout(b._t);b._t=setTimeout(()=>{delete b.dataset.sure;b.textContent='Entfernen';b.classList.remove('sure');},3500);return;}
     const used=SPDATA.entries.some(e=>e.payer===n||n in e.shares);
     SPDATA.members=SPDATA.members.filter(y=>y!==n);if(used&&!SPDATA.former.includes(n))SPDATA.former.push(n);spSave();
-    sp.sel=null;sp.picked={};render();return;
+    Object.values(PIES).forEach(t=>t.sel=null);sp.picked={};render();return;
   }
   if(a==='rname'){sp.ren=m;render();const i=$('#rn');if(i){i.focus();i.select();}return;}
   if(a==='rcancel'){sp.ren=null;render();return;}
