@@ -1564,24 +1564,24 @@ function stats(){
   sp.yopen=sp.yopen||{};if(!sp.sm)sp.sm='b';
   return `<h1>Stats</h1><div class="smode" role="tablist">${[['b','Bezahlt'],['v','Verbraucht']].map(([k,l])=>`<button role="tab" data-s="smode" data-k="${k}" aria-selected="${sp.sm===k}">${l}</button>`).join('')}</div>
   <h2 class="sech">Gesamt</h2>${pieBox('all')}
-  <h2 class="sech">Alle Monate</h2><div class="months" id="months-0"></div>
+  <h2 class="sech">Top 5 Monate</h2><div class="months" id="months-0"></div>
   <h2 class="sech">Nach Jahr</h2>`+yearsList().map(y=>`<button class="yearbtn" data-s="year" data-y="${y}" aria-expanded="${!!sp.yopen[y]}"><span>Jahr ${y}</span><b class="num">${eur(monthRows(y).total)}</b><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="months" id="months-${y}"></div>`).join('');
 }
-/* Monatsliste: sec 0 = alle Monate nacheinander, sonst die Monate eines Jahres */
+/* Monatsliste: sec 0 = die 5 Monate mit den höchsten Ausgaben (alle Jahre), sonst die Monate eines Jahres */
 function monthList(sec){
   if(sec)return monthRows(sec).r.map((x,i)=>({...x,y:sec,i,lab:MON[i].slice(0,3)}));
   const A=SPDATA.entries.filter(e=>e.type==='a');if(!A.length)return [];
   const ds=A.map(e=>e.date.slice(0,7)).sort(),now=today().slice(0,7),last=ds[ds.length-1]>now?ds[ds.length-1]:now,out=[];
   let y=+ds[0].slice(0,4),m=+ds[0].slice(5,7);const ey=+last.slice(0,4),em=+last.slice(5,7);
   while(y<ey||(y===ey&&m<=em)){const L=A.filter(e=>+e.date.slice(0,4)===y&&+e.date.slice(5,7)===m);out.push({n:MON[m-1],v:L.reduce((q,e)=>q+e.amount,0),c:L.length,y,i:m-1,lab:MON[m-1].slice(0,3)+' '+String(y).slice(2)});if(++m>12){m=1;y++;}}
-  return out;
+  return out.filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,5);
 }
 const openSecs=()=>[0,...Object.keys(sp.yopen||{}).filter(y=>sp.yopen[y]).map(Number)];
 function drawMonths(sec){
   const box=$('#months-'+sec);if(!box)return;box.innerHTML='';if(sec&&!sp.yopen[sec])return;
   const r=monthList(sec),max=Math.max(1,...r.map(x=>x.v)),top=r.findIndex(x=>x.v===max&&x.v>0),anim=!reduced();
   if(!r.length||!r.some(x=>x.v>0)){box.innerHTML=sec?'<div class="empty">In diesem Jahr gibt es noch keine Ausgaben.</div>':'<div class="empty">Noch keine Ausgaben.</div>';return;}
-  box.innerHTML=(sec?`${pieBox('y'+sec)}<h3 class="subh">Monate ${sec}</h3>`:'')+r.map((x,i)=>`<button class="mrow${i===top?' top':''}" data-s="msel" data-sec="${sec}" data-y="${x.y}" data-i="${x.i}"><span class="mn" style="width:${sec?34:58}px">${x.lab}</span><span class="mt"><i class="mb" style="width:${x.v/max*100}%"></i><b class="num mv" style="${x.v/max>.6?`right:calc(${100-x.v/max*100}% + 8px)`:`left:calc(${x.v/max*100}% + 8px)`}">${eur(x.v)}</b></span></button>`).join('')+`<p id="minfo-${sec}" class="cinfo minfo"></p>`;
+  box.innerHTML=(sec?`${pieBox('y'+sec)}<h3 class="subh">Monate ${sec}</h3>`:'')+r.map((x,i)=>`<button class="mrow${i===top?' top':''}" data-s="msel" data-sec="${sec}" data-y="${x.y}" data-i="${x.i}"><span class="mn" style="width:${sec?34:74}px">${sec?'':(i+1)+'. '}${x.lab}</span><span class="mt"><i class="mb" style="width:${x.v/max*100}%"></i><b class="num mv" style="${x.v/max>.6?`right:calc(${100-x.v/max*100}% + 8px)`:`left:calc(${x.v/max*100}% + 8px)`}">${eur(x.v)}</b></span></button>`).join('')+`<p id="minfo-${sec}" class="cinfo minfo"></p>`;
   if(sec)drawPie('y'+sec);
   if(anim)box.querySelectorAll('.mb').forEach((el,i)=>el.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:620,delay:Math.min(i,14)*60,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}));
   box.querySelectorAll('.mrow').forEach((el,i)=>{if(!anim)return;const v=el.querySelector('.mv');v.style.opacity=0;setTimeout(()=>{v.style.opacity=1;tween(v,r[i].v);},Math.min(i,14)*60+200);});
@@ -1590,7 +1590,7 @@ function drawMonths(sec){
 function paintMonth(){
   const ms=sp.msel;
   openSecs().forEach(sec=>{
-    const r=monthList(sec),total=r.reduce((q,x)=>q+x.v,0),info=$('#minfo-'+sec);if(!info)return;
+    const r=monthList(sec),total=sec?r.reduce((q,x)=>q+x.v,0):SPDATA.entries.filter(e=>e.type==='a').reduce((q,e)=>q+e.amount,0),info=$('#minfo-'+sec);if(!info)return;
     const k=ms&&ms.sec===sec?r.findIndex(x=>x.y===ms.y&&x.i===ms.i):-1,x=k>=0?r[k]:null;
     document.querySelectorAll(`#months-${sec} .mrow`).forEach((el,j)=>{el.classList.toggle('sel',j===k);el.classList.toggle('dim',k>=0&&j!==k);});
     const best=r.reduce((q,z)=>z.v>(q?q.v:0)?z:q,null),was=info.dataset.k,key=x?sec+'-'+k:'';
