@@ -531,6 +531,11 @@ nav button .lbl{white-space:nowrap;display:block}nav button .lbl b{display:inlin
 .hint{font-size:13px;opacity:.75}
 .mrow.top .mb{box-shadow:0 0 14px rgba(255,176,32,.5)}.mrow.top .mn::after{content:'★';color:#FFB020;margin-left:3px;font-size:11px}.mn{white-space:nowrap}
 .months .empty{padding:18px 0}
+
+.mn.rk5{position:relative;padding-left:24px;box-sizing:border-box;text-align:left}
+.mn.rk5::before{content:attr(data-r);position:absolute;left:0;top:50%;transform:translateY(-50%);width:16px;text-align:center;font-size:16px;font-weight:800;color:#FF4D79;font-variant-numeric:tabular-nums}
+.mn.rk5::after{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0}
+.mrow.sel .mn.rk5::before{color:#fff}
 /* ---------- Quitt: Intro und Startmenü ---------- */
 #quitt{position:fixed;inset:0;z-index:50;background:#08080c;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 #quitt[hidden]{display:none}
@@ -1581,7 +1586,7 @@ function drawMonths(sec){
   const box=$('#months-'+sec);if(!box)return;box.innerHTML='';if(sec&&!sp.yopen[sec])return;
   const r=monthList(sec),max=Math.max(1,...r.map(x=>x.v)),top=r.findIndex(x=>x.v===max&&x.v>0),anim=!reduced();
   if(!r.length||!r.some(x=>x.v>0)){box.innerHTML=sec?'<div class="empty">In diesem Jahr gibt es noch keine Ausgaben.</div>':'<div class="empty">Noch keine Ausgaben.</div>';return;}
-  box.innerHTML=(sec?`${pieBox('y'+sec)}<h3 class="subh">Monate ${sec}</h3>`:'')+r.map((x,i)=>`<button class="mrow${i===top?' top':''}" data-s="msel" data-sec="${sec}" data-y="${x.y}" data-i="${x.i}"><span class="mn" style="width:${sec?34:74}px">${sec?'':(i+1)+'. '}${x.lab}</span><span class="mt"><i class="mb" style="width:${x.v/max*100}%"></i><b class="num mv" style="${x.v/max>.6?`right:calc(${100-x.v/max*100}% + 8px)`:`left:calc(${x.v/max*100}% + 8px)`}">${eur(x.v)}</b></span></button>`).join('')+`<p id="minfo-${sec}" class="cinfo minfo"></p>`;
+  box.innerHTML=(sec?`${pieBox('y'+sec)}<h3 class="subh">Monate ${sec}</h3>`:'')+r.map((x,i)=>`<button class="mrow${i===top?' top':''}" data-s="msel" data-sec="${sec}" data-y="${x.y}" data-i="${x.i}"><span class="mn${sec?'':' rk5'}" ${sec?'':`data-r="${i+1}"`}style="width:${sec?34:88}px">${x.lab}</span><span class="mt"><i class="mb" style="width:${x.v/max*100}%"></i><b class="num mv" style="${x.v/max>.6?`right:calc(${100-x.v/max*100}% + 8px)`:`left:calc(${x.v/max*100}% + 8px)`}">${eur(x.v)}</b></span></button>`).join('')+`<p id="minfo-${sec}" class="cinfo minfo"></p>`;
   if(sec)drawPie('y'+sec);
   if(anim)box.querySelectorAll('.mb').forEach((el,i)=>el.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:620,delay:Math.min(i,14)*60,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}));
   box.querySelectorAll('.mrow').forEach((el,i)=>{if(!anim)return;const v=el.querySelector('.mv');v.style.opacity=0;setTimeout(()=>{v.style.opacity=1;tween(v,r[i].v);},Math.min(i,14)*60+200);});
