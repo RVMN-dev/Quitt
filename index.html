@@ -124,6 +124,7 @@ label.date input{position:absolute;inset:0;opacity:0;padding:0;height:100%}
 .meter{height:6px;border-radius:9px;background:color-mix(in srgb,#161316 50%,transparent);margin-top:10px;overflow:hidden}.meter i{display:block;height:100%;background:var(--acc);transition:width .4s}
 button.full{width:100%;text-align:left}
 .card.sel{border-color:var(--acc)}
+.memo{display:block;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:inherit;font:inherit;line-height:1.4;resize:none;min-height:58px;transition:border-color .25s}.memo:focus{outline:none;border-color:var(--acc)}.memo::placeholder{color:var(--mute)}
 .notes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.notes .chip{padding:10px 0;font-weight:600}
 .card.grey{background:color-mix(in srgb,#BABABA 18%,#161316);color:var(--mute)}
 .card.paid{background:var(--acc);border-color:var(--acc);color:var(--bg)}
@@ -1045,7 +1046,8 @@ function hint(){
 }
 function record(){
   const P=plan(),r=P.res; if(!r.ok)return null;
-  return {id:D().editId,pct:pctC(),date:D().date,bill:P.bill,wish:P.wish,total:r.total,tip:r.tip,change:r.change,short:r.short,
+  const memo=(D().memo||'').trim();
+  return {...(memo?{memo}:{}),id:D().editId,pct:pctC(),date:D().date,bill:P.bill,wish:P.wish,total:r.total,tip:r.tip,change:r.change,short:r.short,
     people:P.people.map((p,i)=>({name:p.name,splid:p.splid,items:p.items,drinks:p.drinks,paid:p.paid,given:p.given,have:P.have[i],share:r.shares[i],back:r.back[i]})),
     transfers:r.transfers};
 }
@@ -1071,8 +1073,9 @@ function result(r,animate){
     }
     h+='</section>';
   });
-  return h+'</div>';
+  return h+'</div>'+memoBox(r,animate);
 }
+const memoBox=(r,draft)=>`<h2>Notiz</h2><textarea class="memo" rows="2" maxlength="400" data-memo="${draft?'draft':r.id}" placeholder="Notiz zum Abend (optional)" aria-label="Notiz zum Abend">${esc(draft?(D().memo||''):(r.memo||''))}</textarea>`;
 
 /* ---------- Getränke und Historie ---------- */
 let importing=false;
@@ -1310,7 +1313,7 @@ function outro(kind){
 function editEvening(id){
   const e=S.evenings.find(x=>x.id===id);if(!e)return;
   if(!S.draft.edit)S.backup=S.draft;
-  const d=Object.assign(fresh(),{editId:e.id,edit:true,date:e.date,pct:e.pct??20,prices:{},extra:[],given:{}});
+  const d=Object.assign(fresh(),{memo:e.memo||'',editId:e.id,edit:true,date:e.date,pct:e.pct??20,prices:{},extra:[],given:{}});
   e.people.forEach(p=>{
     let q=S.meta.people.find(x=>x.name.toLowerCase()===p.name.toLowerCase());
     if(!q){q={id:uid(),name:p.name,splid:!!p.splid,n:Date.now()};S.meta.people.push(q);saveMeta();}
@@ -1478,7 +1481,15 @@ document.addEventListener('submit',e=>{
   }
   local();render();if(focus&&$(focus))$(focus).focus({preventScroll:true});
 });
+let memoT=0;
 document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset&&t.dataset.memo){
+    t.style.height='auto';t.style.height=Math.min(t.scrollHeight,160)+'px';
+    if(t.dataset.memo==='draft'){D().memo=t.value;local();}
+    else{const ev=S.evenings.find(x=>x.id===t.dataset.memo);if(ev){const v=t.value.trim();if(v)ev.memo=v;else delete ev.memo;ev.synced=false;local();clearTimeout(memoT);memoT=setTimeout(flush,700);}}
+    return;
+  }
   const id=e.target.id;
   if(id==='date'){D().date=e.target.value||today();local();e.target.previousElementSibling.textContent=dateShort(D().date);}
   if(id==='bill'){D().bill=e.target.value;D().wish='';D().given=null;$('#auto').textContent=e.target.value?'(von Hand)':'(automatisch)';local();hint();}
