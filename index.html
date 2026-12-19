@@ -509,7 +509,7 @@ table.cmp th:nth-child(2),table.cmp td:nth-child(2){text-align:left}
 @keyframes fadein{from{opacity:0}}
 #spgate .btn{background:#C50337;color:#fff;box-shadow:0 8px 24px rgba(197,3,55,.35)}#spgate .link{color:#FF8FA9}
 
-.slist>.grp{cursor:pointer;-webkit-tap-highlight-color:transparent}.slist>.grp:active{background:color-mix(in srgb,var(--card) 80%,#fff 6%)}
+.grp{cursor:pointer;-webkit-tap-highlight-color:transparent}.grp:active{background:color-mix(in srgb,var(--card) 80%,#fff 6%)}
 .grp .gch{font-size:22px;line-height:1;transition:transform .3s cubic-bezier(.3,1.4,.5,1);margin-left:-4px}.grp[aria-expanded=true] .gch{transform:rotate(90deg)}
 .grp>span{flex:1;min-width:0}
 .slist>.swipe.sub{animation:gsub .35s cubic-bezier(.2,.8,.2,1) both}.swipe.sub .front.row{padding-left:30px;background:color-mix(in srgb,var(--card) 86%,#000);border-left:3px solid #C50337}
@@ -1533,9 +1533,11 @@ function stagger(){
     el.animate([{opacity:0,transform:'translateY(18px) scale(.97)'},{opacity:1,transform:'none'}],{duration:440,delay:60+i*55,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
 }
 
-function balances(){
+/* upTo: nur Buchungen bis einschließlich dieser (nach Datum, dann Erstellzeit) */
+function balances(upTo){
   const b={};allN().forEach(m=>b[m]=0);
-  SPDATA.entries.forEach(e=>{if(e.payer in b)b[e.payer]+=e.amount;for(const m in e.shares)if(m in b)b[m]-=e.shares[m];});
+  const L=upTo?sortE(SPDATA.entries).reverse():SPDATA.entries,k=upTo?L.indexOf(upTo):-1;
+  (upTo?L.slice(0,k+1):L).forEach(e=>{if(e.payer in b)b[e.payer]+=e.amount;for(const m in e.shares)if(m in b)b[m]-=e.shares[m];});
   return b;
 }
 function payments(){
@@ -1733,7 +1735,7 @@ function rowsHtml(list,eff,force){
       if(grp.length>1){
         if(done[e.date])return;done[e.date]=1;
         const open=force||(sp.gopen&&sp.gopen[e.date]),sum=grp.reduce((q,x)=>q+x.amount,0);
-        h+=`<div class="grp" data-s="grp" data-d="${e.date}" role="button" tabindex="0" aria-expanded="${!!open}"><span>${esc(e.title)}<small>${grp.length} Buchungen</small></span><b class="amount num">${eur(sum)}</b><i class="chev gch">›</i></div>`;
+        h+=`<div class="swipe gsw"><button class="trash" data-s="gtrash" data-d="${e.date}" aria-label="Ganzen Klause-Abend löschen">${TRASH}</button><button class="pencil" data-s="gedit" data-d="${e.date}" aria-label="Datum des Klause-Abends ändern">${PENCIL}</button><div class="front row grp" data-s="grp" data-d="${e.date}" role="button" tabindex="0" aria-expanded="${!!open}"><span>${esc(e.title)}<small>${grp.length} Buchungen</small></span><b class="amount num">${eur(sum)}</b><i class="chev gch">›</i></div></div>`;
         if(open)grp.forEach(x=>{h+=row(x,true);});
         return;
       }
@@ -1753,8 +1755,15 @@ function peek(id){
   el.innerHTML=`<div class="scrim" data-s="sumclose"></div><div class="sheet" role="dialog" aria-label="Zusammenfassung"><div class="grab"></div><h1>${esc(e.title)}</h1><div class="each"><b class="num">${eur(e.amount)}</b><span class="mute">${dateDe(e.date)}</span></div>${e.note?`<h2>Notiz</h2><p class="sumline enote">${esc(e.note)}</p>`:''}
   <h2>${pay?'Von':'Bezahlt von'}</h2><p class="sumline">${nm(e.payer)}</p>
   <h2>${pay?'An':'Für'}</h2>${pay?`<p class="sumline">${nm(ks[0])}</p>`:`<div class="slist">${ks.map(m=>`<div><span>${nm(m)}</span><span class="num">${eur(e.shares[m])}</span></div>`).join('')}</div>`}
-  <h2>Saldo davor <i class="chev">→</i> danach</h2><div class="slist chg">${ch.map(m=>{const a1=balances()[m]||0,d=delta(m),a0=a1-d,cl=v=>v>0?'pos':v<0?'neg':'mute';return `<div><span>${nm(m)}<small class="num ${cl(d)}">${d>0?'+':'−'} ${eur(Math.abs(d))}</small></span><span class="sv"><span class="num ${cl(a0)}">${money2(a0)}</span><i class="chev">→</i><b class="num ${cl(a1)}">${money2(a1)}</b></span></div>`;}).join('')||'<div><span class="mute">Nichts</span></div>'}</div><p class="mute fine">Der Saldo ist das, was jemand noch zu bekommen hat. Minus heißt: schuldet noch.</p>
+  <h2>Saldo davor <i class="chev">→</i> danach</h2><div class="slist chg">${(()=>{const B=balances(e);return ch.map(m=>{const a1=B[m]||0,d=delta(m),a0=a1-d,cl=v=>v>0?'pos':v<0?'neg':'mute';return `<div><span>${nm(m)}<small class="num ${cl(d)}">${d>0?'+':'−'} ${eur(Math.abs(d))}</small></span><span class="sv"><span class="num ${cl(a0)}">${money2(a0)}</span><i class="chev">→</i><b class="num ${cl(a1)}">${money2(a1)}</b></span></div>`;}).join('')})()||'<div><span class="mute">Nichts</span></div>'}</div><p class="mute fine">Stand zum Zeitpunkt dieser Buchung. Der Saldo ist das, was jemand noch zu bekommen hat. Minus heißt: schuldet noch.</p>
   <button class="btn wide" data-s="sumclose" style="margin-top:16px">Schließen</button></div>`;
+  $('#app').appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('open')));
+}
+const isKl=e=>typeof e.id==='string'&&e.id.startsWith('kl-');
+function groupDate(d){
+  if($('#spsheet'))return;const n=SPDATA.entries.filter(y=>isKl(y)&&y.date===d).length;
+  const el=document.createElement('div');el.id='spsheet';el.className='peek';
+  el.innerHTML=`<div class="scrim" data-s="sumclose"></div><div class="sheet" role="dialog" aria-label="Klause-Abend bearbeiten"><div class="grab"></div><h1>Klause-Abend</h1><p class="mute">${n} Buchungen · alle bekommen das neue Datum</p><h2>Datum</h2><input type="date" class="sfield" id="gdate" value="${d}" aria-label="Neues Datum"><button class="btn wide" data-s="gsave" data-d="${d}" style="margin-top:16px">Speichern</button><button class="btn ghost wide" data-s="sumclose" style="margin-top:8px">Abbrechen</button></div>`;
   $('#app').appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('open')));
 }
 function closeSum(){const el=$('#spsheet.peek');if(!el)return;el.classList.remove('open');setTimeout(()=>el.remove(),320);}
@@ -2004,6 +2013,18 @@ document.addEventListener('click',e=>{
   if(a==='peek'){peek(b.dataset.id);return;}
   if(a==='sumclose')return closeSum();
   if(a==='edit'){const x=SPDATA.entries.find(y=>y.id===b.dataset.id);if(x)openForm(x.type,x);return;}
+  if(a==='gtrash'){
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sicher?';return;}
+    const d=b.dataset.d,row=b.closest('.swipe');row.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-60px)'}],{duration:240,fill:'forwards'}).finished.then(()=>{sp.before=balances();SPDATA.entries=SPDATA.entries.filter(y=>!(isKl(y)&&y.date===d));spSave();render();});return;
+  }
+  if(a==='gedit'){groupDate(b.dataset.d);return;}
+  if(a==='gsave'){
+    const d=b.dataset.d,nd=($('#gdate')||{}).value;if(!nd){closeSum();return;}
+    if(nd!==d){const fmt=x=>'Klause '+new Date(x+'T12:00').toLocaleDateString('de-DE');
+      SPDATA.entries.forEach(y=>{if(isKl(y)&&y.date===d){y.date=nd;if(y.title===fmt(d))y.title=fmt(nd);}});
+      if(sp.gopen&&sp.gopen[d]){sp.gopen[nd]=1;delete sp.gopen[d];}spSave();}
+    closeSum();setTimeout(render,330);return;
+  }
   if(a==='trash'){
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sicher?';return;}
     const row=b.closest('.swipe');row.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-60px)'}],{duration:240,fill:'forwards'}).finished.then(()=>{sp.before=balances();SPDATA.entries=SPDATA.entries.filter(y=>y.id!==b.dataset.id);spSave();render();});return;
