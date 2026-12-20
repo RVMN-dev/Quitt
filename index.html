@@ -124,6 +124,7 @@ label.date input{position:absolute;inset:0;opacity:0;padding:0;height:100%}
 .meter{height:6px;border-radius:9px;background:color-mix(in srgb,#161316 50%,transparent);margin-top:10px;overflow:hidden}.meter i{display:block;height:100%;background:var(--acc);transition:width .4s}
 button.full{width:100%;text-align:left}
 .card.sel{border-color:var(--acc)}
+.dwrap{display:flex;align-items:center;gap:8px;flex:none}.dreset{font-size:13px;font-weight:600;color:var(--acc);padding:6px 4px}
 .memo{display:block;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:inherit;font:inherit;line-height:1.4;resize:none;min-height:58px;transition:border-color .25s}.memo:focus{outline:none;border-color:var(--acc)}.memo::placeholder{color:var(--mute)}
 .notes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.notes .chip{padding:10px 0;font-weight:600}
 .card.grey{background:color-mix(in srgb,#BABABA 18%,#161316);color:var(--mute)}
@@ -537,6 +538,11 @@ nav button .lbl{white-space:nowrap;display:block}nav button .lbl b{display:inlin
 .mn.rk5::before{content:attr(data-r);position:absolute;left:0;top:50%;transform:translateY(-50%);width:16px;text-align:center;font-size:16px;font-weight:800;color:#FF4D79;font-variant-numeric:tabular-nums}
 .mn.rk5::after{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0}
 .mrow.sel .mn.rk5::before{color:#fff}
+
+.ctxrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.ctxrow p{margin:0}
+.ctxbtn{flex:none;padding:7px 14px;border-radius:99px;border:1px solid #C50337;color:#FF4D79;font-size:14px;font-weight:600}
+.ctxl .ctxp{display:flex;justify-content:space-between;align-items:center;gap:10px}.ctxp>span{display:flex;flex-direction:column;min-width:0}.ctxp small{font-size:12.5px}
+.ctxs .card{display:block;padding:12px 14px}.ctxs .card p{margin:6px 0 0}
 /* ---------- Quitt: Intro und Startmenü ---------- */
 #quitt{position:fixed;inset:0;z-index:50;background:#08080c;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 #quitt[hidden]{display:none}
@@ -692,10 +698,17 @@ function rawShares(drinks,target){
   }
 }
 const ceilShares=(d,t)=>rawShares(d,t).map(r=>Math.ceil((r-0.001)/100)*100);
+/* Ganze Euro; wer exakt gleich viel verbraucht hat, zahlt auch exakt gleich viel (dann ggf. Cent-Beträge) */
 function exactShares(d,total){
   const raw=rawShares(d,total), out=raw.map(r=>Math.floor((r+0.001)/100)*100);
-  let rest=Math.round((total-out.reduce((a,b)=>a+b,0))/100);
-  raw.map((r,i)=>[r-out[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(rest>0){out[i]+=100;rest--;}});
+  let rest=total-out.reduce((a,b)=>a+b,0);
+  const order=raw.map((r,i)=>[r-out[i],i]).sort((a,b)=>b[0]-a[0]),groups=[];
+  order.forEach(([f,i])=>{const g=groups.find(g=>Math.abs(raw[g[0]]-raw[i])<0.5&&Math.abs(g.f-f)<0.5);if(g)g.push(i);else{const n=[i];n.f=f;groups.push(n);}});
+  for(const g of groups){
+    if(rest<=0)break;
+    if(rest>=g.length*100){g.forEach(i=>out[i]+=100);rest-=g.length*100;}
+    else{const each=Math.floor(rest/g.length);g.forEach(i=>out[i]+=each);rest-=each*g.length;let k=0;while(rest>0){out[g[k++%g.length]]+=1;rest--;}}
+  }
   return out;
 }
 const wishFor=(bill,pct=20)=>Math.ceil(bill*(100+pct)/50000)*500; /* +pct %, auf die nächsten 5 € */
@@ -761,9 +774,12 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const eur=c=>(c/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 const parse=s=>{const t=String(s).replace(/[€\s]/g,'').replace(',','.');return /^\d+(\.\d{0,2})?$/.test(t)?Math.round(parseFloat(t)*100):null;};
+/* Abend-Datum: bis 5 Uhr morgens zählt noch der Vortag */
+const evDay=()=>{const d=new Date(Date.now()-5*36e5);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);};
+function syncDate(){const d=S&&S.draft;if(!d||d.edit||d.dateMan)return;const t=evDay();if(d.date===t)return;d.date=t;local();const i=document.getElementById('date');if(i){i.value=t;i.previousElementSibling.textContent=dateShort(t);}}
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);};
 const dateDe=s=>new Date(s+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
-const fresh=()=>({v:2,step:0,date:today(),ids:[],pot:{},orders:{},bill:'',wish:'',notes:{},given:null,editId:uid()});
+const fresh=()=>({v:2,step:0,date:evDay(),dateMan:false,ids:[],pot:{},orders:{},bill:'',wish:'',notes:{},given:null,editId:uid()});
 const sortedPeople=()=>S.meta.people.slice().sort((a,b)=>(a.n||0)-(b.n||0));
 
 /* ---------- Speicher: sofort auf dem Gerät, gemeinsam in Firebase ---------- */
@@ -960,7 +976,7 @@ function evening(){
   const d=D(),st=d.step;
   let h=`<div class="progress" aria-label="Schritt ${st+1} von 7">${TITLES.map((_,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>`;
   if(d.edit) h+=`<div class="note">Du bearbeitest den Abend vom ${dateDe(d.date)}.</div>`;
-  h+=st===0?`<div class="row head"><h1>${TITLES[0]}</h1><label class="date"><span class="num">${dateShort(d.date)}</span><input type="date" id="date" value="${esc(d.date)}" aria-label="Datum ändern"></label></div>`:`<h1>${TITLES[st]}</h1>`;
+  h+=st===0?`<div class="row head"><h1>${TITLES[0]}</h1>${(syncDate(),'')}<span class="dwrap">${d.dateMan&&!d.edit?'<button class="dreset" data-a="dateauto" aria-label="Datum wieder automatisch">↺ heute</button>':''}<label class="date"><span class="num">${dateShort(d.date)}</span><input type="date" id="date" value="${esc(d.date)}" aria-label="Datum ändern"></label></span></div>`:`<h1>${TITLES[st]}</h1>`;
   if(st===0){
     const allStamm=S.meta.people.filter(p=>p.stamm).every(p=>d.ids.includes(p.id));
     h+=`<button class="btn wide stammbtn" data-a="stamm" aria-pressed="${allStamm}">${GROUP}${allStamm?'✓ ':''}Stammtisch</button><h2>Runde <span class="mute num ${cnt('ids')}">${present().length}</span></h2>`;
@@ -1222,6 +1238,7 @@ document.addEventListener('click',e=>{
   if(a==='wishedit')wishOpen=true;
   if(a==='wishauto'){wishOpen=false;d.wish='';d.given=null;}
   if(a==='why')openP=openP===id?'':id;
+  if(a==='dateauto'){d.dateMan=false;d.date=evDay();local();}
   if(a==='give'){const P=plan();if(!d.given){d.given={};P.people.forEach(p=>d.given[p.id]=Object.assign({},p.given));}const o=d.given[id]=d.given[id]||{};o[v]=Math.max(0,(o[v]||0)+n*(v==='m05'?2:1));bump=id+'g'+v;}
   if(a==='reset')d.given=null;
   if(a==='next'){if(!b.disabled)go(d.step+1);return;}
@@ -1491,7 +1508,7 @@ document.addEventListener('input',e=>{
     return;
   }
   const id=e.target.id;
-  if(id==='date'){D().date=e.target.value||today();local();e.target.previousElementSibling.textContent=dateShort(D().date);}
+  if(id==='date'){const v=e.target.value;D().date=v||evDay();D().dateMan=!!v&&v!==evDay();local();e.target.previousElementSibling.textContent=dateShort(D().date);const w=e.target.closest('.dwrap'),r=w&&w.querySelector('.dreset');if(w&&D().dateMan&&!r&&!D().edit)w.insertAdjacentHTML('afterbegin','<button class="dreset" data-a="dateauto" aria-label="Datum wieder automatisch">↺ heute</button>');if(r&&!D().dateMan)r.remove();}
   if(id==='bill'){D().bill=e.target.value;D().wish='';D().given=null;$('#auto').textContent=e.target.value?'(von Hand)':'(automatisch)';local();hint();}
   if(id==='wish'){D().wish=e.target.value;D().given=null;local();hint();}
 });
@@ -1548,7 +1565,7 @@ function payments(){
 function overview(){
   if(sp.settle){
     const p=payments(),n=p.filter((x,i)=>sp.picked[i]).length;
-    return `<h1>Abrechnen</h1><p class="mute">Hake ab, was überwiesen wurde.</p><div class="stack">${p.map((x,i)=>`<button class="settle" data-s="pick" data-i="${i}" aria-pressed="${!!sp.picked[i]}"><span class="dot">${sp.picked[i]?'✓':''}</span><span class="card"><span><span class="mute">Von</span> <b>${esc(x.from)}</b><br><span class="mute">An</span> <b>${esc(x.to)}</b></span><b class="num">${eur(x.v)}</b></span></button>`).join('')||'<div class="empty">Alle sind quitt.</div>'}</div><button class="btn wide" style="margin-top:16px" data-s="record" ${n?'':'disabled'}>Überweisungen eintragen</button><button class="link" data-s="back">Zurück zur Übersicht</button>`;
+    return `<h1>Abrechnen</h1><div class="ctxrow"><p class="mute">Hake ab, was überwiesen wurde.</p><button class="ctxbtn" data-s="ctx">Kontext</button></div><div class="stack">${p.map((x,i)=>`<button class="settle" data-s="pick" data-i="${i}" aria-pressed="${!!sp.picked[i]}"><span class="dot">${sp.picked[i]?'✓':''}</span><span class="card"><span><span class="mute">Von</span> <b>${esc(x.from)}</b><br><span class="mute">An</span> <b>${esc(x.to)}</b></span><b class="num">${eur(x.v)}</b></span></button>`).join('')||'<div class="empty">Alle sind quitt.</div>'}</div><button class="btn wide" style="margin-top:16px" data-s="record" ${n?'':'disabled'}>Überweisungen eintragen</button><button class="link" data-s="back">Zurück zur Übersicht</button>`;
   }
   const b=balances(),max=Math.max(1,...Object.values(b).map(Math.abs));
   return `<div class="sgroup gname">${sp.gedit?`<form data-sf="gname"><input id="gn" class="sfield" value="${esc(SPDATA.name)}" maxlength="30" autocomplete="off" aria-label="Gruppenname"><button class="circ ok" aria-label="Speichern">✓</button><button type="button" class="circ" data-s="gcancel" aria-label="Abbrechen">✕</button></form>`:`<h1>${esc(SPDATA.name)}</h1><button class="pen" data-s="gname" aria-label="Gruppenname ändern">${PENCIL}</button>`}</div>
@@ -1764,6 +1781,27 @@ function groupDate(d){
   if($('#spsheet'))return;const n=SPDATA.entries.filter(y=>isKl(y)&&y.date===d).length;
   const el=document.createElement('div');el.id='spsheet';el.className='peek';
   el.innerHTML=`<div class="scrim" data-s="sumclose"></div><div class="sheet" role="dialog" aria-label="Klause-Abend bearbeiten"><div class="grab"></div><h1>Klause-Abend</h1><p class="mute">${n} Buchungen · alle bekommen das neue Datum</p><h2>Datum</h2><input type="date" class="sfield" id="gdate" value="${d}" aria-label="Neues Datum"><button class="btn wide" data-s="gsave" data-d="${d}" style="margin-top:16px">Speichern</button><button class="btn ghost wide" data-s="sumclose" style="margin-top:8px">Abbrechen</button></div>`;
+  $('#app').appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('open')));
+}
+/* Kontext: warum gehen die Überweisungen so? */
+function ctxSheet(){
+  if($('#spsheet'))return;
+  const N=allN(),A=SPDATA.entries,pd={},us={},se={},re={},owe={};N.forEach(m=>{pd[m]=us[m]=se[m]=re[m]=0;owe[m]={};});
+  A.forEach(e=>{const pay=e.type==='pay';if(e.payer in pd)(pay?se:pd)[e.payer]+=e.amount;for(const m in e.shares){if(m in us)(pay?re:us)[m]+=e.shares[m];if(m!==e.payer&&owe[m]&&e.payer in owe)owe[m][e.payer]=(owe[m][e.payer]||0)+e.shares[m];}});
+  const net=(a,b)=>((owe[a]||{})[b]||0)-((owe[b]||{})[a]||0),b=balances(),P=payments();
+  const why=x=>{
+    if(net(x.from,x.to)>0)return `${nm(x.from)} hat direkt Schulden bei ${nm(x.to)}.`;
+    const k=N.find(k=>k!==x.from&&k!==x.to&&net(x.from,k)>0&&net(k,x.to)>0);
+    if(k)return `Eigentlich schuldet ${nm(x.from)} Geld an ${nm(k)}, und ${nm(k)} schuldet Geld an ${nm(x.to)}. Statt zwei Überweisungen gibt es nur eine, ${nm(k)} wird übersprungen.`;
+    return `${nm(x.from)} ist insgesamt im Minus, ${nm(x.to)} im Plus. Die App verbindet die beiden, damit es so wenige Überweisungen wie möglich gibt.`;
+  };
+  const rows=N.filter(m=>pd[m]||us[m]||se[m]||re[m]).map(m=>{const t=se[m]-re[m],cl=v=>v>0?'pos':v<0?'neg':'mute';return `<div class="ctxp"><span><b>${nm(m)}</b><small class="mute">bezahlt ${eur(pd[m])} · verbraucht ${eur(us[m])}${t?` · überwiesen ${t>0?'+':'−'}${eur(Math.abs(t))}`:''}</small></span><b class="num ${cl(b[m])}">${money2(b[m])}</b></div>`;}).join('');
+  const el=document.createElement('div');el.id='spsheet';el.className='peek';
+  el.innerHTML=`<div class="scrim" data-s="sumclose"></div><div class="sheet" role="dialog" aria-label="Kontext"><div class="grab"></div><h1>Kontext</h1>
+  <h2>1. Jeder hat einen Saldo</h2><p class="mute fine">Bezahlt minus verbraucht. Plus heißt: bekommt noch Geld. Minus heißt: schuldet noch Geld.</p><div class="slist ctxl">${rows||'<div><span class="mute">Noch keine Einträge</span></div>'}</div>
+  <h2>2. Die Idee</h2><p class="sumline">Wer im Minus ist, zahlt an jemanden im Plus. Wer genau an wen, ist für die Rechnung egal. Die App sucht die Lösung mit den wenigsten Überweisungen. Deshalb zahlt man manchmal an jemanden, der gar nichts für einen ausgelegt hat.</p>
+  ${P.length?`<h2>3. Die Überweisungen</h2><div class="stack ctxs">${P.map(x=>`<div class="card"><b>${nm(x.from)} <i class="chev">→</i> ${nm(x.to)} · <span class="num">${eur(x.v)}</span></b><p class="mute fine">${why(x)}</p></div>`).join('')}</div>`:''}
+  <button class="btn wide" data-s="sumclose" style="margin-top:16px">Verstanden</button></div>`;
   $('#app').appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('open')));
 }
 function closeSum(){const el=$('#spsheet.peek');if(!el)return;el.classList.remove('open');setTimeout(()=>el.remove(),320);}
@@ -2017,6 +2055,7 @@ document.addEventListener('click',e=>{
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sicher?';return;}
     const d=b.dataset.d,row=b.closest('.swipe');row.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-60px)'}],{duration:240,fill:'forwards'}).finished.then(()=>{sp.before=balances();SPDATA.entries=SPDATA.entries.filter(y=>!(isKl(y)&&y.date===d));spSave();render();});return;
   }
+  if(a==='ctx'){ctxSheet();return;}
   if(a==='gedit'){groupDate(b.dataset.d);return;}
   if(a==='gsave'){
     const d=b.dataset.d,nd=($('#gdate')||{}).value;if(!nd){closeSum();return;}
@@ -2183,6 +2222,7 @@ function spGate(msg='',ok,back){
 spEnter=()=>{if(SPS.root)return switchTo(true);spGate(SPS.state==='gesperrt'?'Der Sp\\it-Code passt nicht mehr.':'');};
 function spStart(){SPS.started=true;if(SPS.code)spConnect(SPS.code);addEventListener('online',spFlush);}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+syncDate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDate();});setInterval(syncDate,60000);
 render();moveBar(true);try{start();}catch(e){console.error(e);}
 /* ---------- Quitt: Intro, Startmenü, Wechsel zwischen Klaus€ und Sp\it ---------- */
 const Q=(()=>{
