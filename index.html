@@ -961,7 +961,8 @@ const fullN=d=>d.name+(d.size?' '+d.size:'');
 const normSize=v=>{const m=(v||'').trim().replace('.',',').match(/^(\d+(?:,\d{1,2})?)\s*l?$/i);return m?m[1]:'';};
 const sizeNum=s=>parseFloat((s||'0').replace(',','.'))||0;
 function migrateDrinks(){let ch=0;S.meta.drinks.forEach(d=>{if(d.size)return;const m=d.name.match(/^(.*?\S)\s+(0[,.]\d{1,2})\s*l?$/i);if(m){d.name=m[1];d.size=m[2].replace('.',',');ch=1;}});return ch;}
-const groupsOf=list=>{const m=new Map();abc(list).forEach(d=>{const k=sameName(d.name);if(!m.has(k))m.set(k,[]);m.get(k).push(d);});return [...m.values()].map(g=>g.sort((a,b)=>sizeNum(a.size)-sizeNum(b.size)));};
+const groupsOf=list=>{const m=new Map();abc(list).forEach(d=>{const k=sameName(d.name);if(!m.has(k))m.set(k,[]);m.get(k).push(d);});const IK=Object.keys(ICONS),ik=g=>IK.indexOf(iconKey(g[0]));return [...m.values()].map(g=>g.sort((a,b)=>sizeNum(a.size)-sizeNum(b.size))).sort((a,b)=>((b.length>1)-(a.length>1))||(ik(a)-ik(b))||a[0].name.localeCompare(b[0].name,'de',{sensitivity:'base',numeric:true}));};
+/* Reihenfolge: erst Getränke mit mehreren Größen, dann nach Symbol, dann alphabetisch */
 const szTag=d=>d.size?`<span class="sz">${esc(d.size)} l</span>`:'';
 /* Kachel für ein Getränk oder eine Gruppe mit mehreren Größen */
 function drinkTile(g,o){
