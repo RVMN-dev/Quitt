@@ -138,7 +138,12 @@ svg.pic.inline{width:20px;height:20px;vertical-align:-4px;margin-right:6px;strok
 .picker{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%}
 .picker button{display:grid;place-items:center;height:46px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .picker button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,#99401A 45%,#161316)}
-form.add{flex-wrap:wrap}form.add #dn,form.add #pn{flex:1;width:auto}
+form.add{flex-wrap:wrap}form.add .size{width:84px;flex:none}
+.sz{display:inline-block;font-size:12.5px;font-weight:700;border-radius:99px;padding:3px 9px;background:color-mix(in srgb,#FF6D29 22%,transparent);color:var(--acc);white-space:nowrap}
+.tile.wide{grid-column:1/-1;padding:12px}.gh{display:flex;align-items:center;gap:10px;padding:0 2px 10px}.gh svg.pic{width:34px;height:34px}.gh b{font-size:17px}
+.gv{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}.vv{position:relative;border:1px solid var(--line);border-radius:16px;background:var(--bg);transition:border-color .25s,background .25s}.vv.on{border-color:var(--acc);background:color-mix(in srgb,#99401A 30%,#161316)}.vv .tap{padding:10px 12px}.vv .tap .sz{margin-bottom:6px}.vv .q{font-size:22px}.vv .minus{right:6px;bottom:6px;width:32px;height:32px;background:var(--card)}
+.dgrp .vrow{display:flex;align-items:center;gap:10px;padding-top:10px;margin-top:10px;border-top:1px solid var(--line)}.dgrp .vrow:first-of-type{}.dform{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.dform .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+form.add #dn,form.add #pn{flex:1;width:auto}
 .card .picker{margin-top:12px}
 .notes .chip svg.pic.inline{display:block;margin:0 auto 2px}
 .picker button:focus:not(:focus-visible){outline:0}
@@ -886,7 +891,7 @@ const person=id=>S.meta.people.find(p=>p.id===id);
 const present=()=>D().ids.map(person).filter(Boolean);
 /* Beim Bearbeiten gelten die Preise des gespeicherten Abends */
 const menu=()=>{const p=D().prices;return p?S.meta.drinks.map(x=>x.id in p?Object.assign({},x,{price:p[x.id]}):x).concat(D().extra||[]):S.meta.drinks;};
-const orderItems=pid=>menu().map(d=>({name:d.name,price:d.price,qty:(D().orders[pid]||{})[d.id]||0})).filter(i=>i.qty);
+const orderItems=pid=>menu().map(d=>({name:fullN(d),price:d.price,qty:(D().orders[pid]||{})[d.id]||0})).filter(i=>i.qty);
 const drinkSum=pid=>orderItems(pid).reduce((s,i)=>s+i.price*i.qty,0);
 const abc=(list=S.meta.drinks)=>list.slice().sort((a,b)=>a.name.localeCompare(b.name,'de',{sensitivity:'base',numeric:true}));
 const potItems=()=>abc(menu()).filter(d=>D().pot[d.id]);
@@ -918,7 +923,7 @@ function plan(){
 const noteText=g=>ALL.filter(v=>g[v]).map(v=>g[v]+'× '+eur(VAL[v])).join(', ')||'nichts';
 const stepper=(act,data,val,key,label,max)=>`<div class="step"><button data-a="${act}" ${data} data-n="-1" aria-label="${esc(label)} weniger" ${val?'':'disabled'}>−</button><output class="num ${cnt(key)}">${val}</output><button class="plus" data-a="${act}" ${data} data-n="1" aria-label="${esc(label)} mehr" ${max!==undefined&&val>=max?'disabled':''}>+</button></div>`;
 const dateShort=s=>s?new Date(s+'T12:00').toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):'Datum';
-const addDrinkForm=()=>`<form class="add" data-f="drink"><input id="dn" placeholder="Neues Getränk" maxlength="30" autocomplete="off" aria-label="Name des Getränks"><input id="dp" class="price" placeholder="Preis €" inputmode="decimal" autocomplete="off" aria-label="Preis in Euro"><button class="btn small" aria-label="Getränk hinzufügen">+</button>${picker('')}</form>`;
+const addDrinkForm=()=>`<form class="add" data-f="drink"><input id="dn" placeholder="Neues Getränk" maxlength="30" autocomplete="off" aria-label="Name des Getränks"><input id="ds" class="size" placeholder="Größe l" inputmode="decimal" autocomplete="off" aria-label="Größe in Liter (optional)"><input id="dp" class="price" placeholder="Preis €" inputmode="decimal" autocomplete="off" aria-label="Preis in Euro"><button class="btn small" aria-label="Getränk hinzufügen">+</button>${picker('')}</form>`;
 const toCard='<button class="link" data-a="tab" data-v="drinks">Getränk fehlt? Zur Getränkekarte</button>';
 const actions=(next,ok,back=true)=>`<div class="actions">${back?'<button class="btn ghost" data-a="back">Zurück</button>':''}<button class="btn" id="next" data-a="${next}" ${ok?'':'disabled'}>${next==='save'?'Abend speichern':'Weiter'}</button></div>`;
 
@@ -950,7 +955,21 @@ function sortCards(form,key){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   rows.forEach(el=>{el.classList.remove('in');const dy=before.get(el)-el.getBoundingClientRect().top;if(dy)el.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});});
 }
-const sameName=n=>n.trim().replace(/\s+/g,' ').toLowerCase();
+const sameName=n=>n.trim().replace(/\s+/g,' ').toLowerCase().replace(/(\d)\.(\d)/g,'$1,$2').replace(/\s*l$/,'');
+/* Größen: "Helles 0,5" wird zu Name "Helles" + Größe "0,5" */
+const fullN=d=>d.name+(d.size?' '+d.size:'');
+const normSize=v=>{const m=(v||'').trim().replace('.',',').match(/^(\d+(?:,\d{1,2})?)\s*l?$/i);return m?m[1]:'';};
+const sizeNum=s=>parseFloat((s||'0').replace(',','.'))||0;
+function migrateDrinks(){let ch=0;S.meta.drinks.forEach(d=>{if(d.size)return;const m=d.name.match(/^(.*?\S)\s+(0[,.]\d{1,2})\s*l?$/i);if(m){d.name=m[1];d.size=m[2].replace('.',',');ch=1;}});return ch;}
+const groupsOf=list=>{const m=new Map();abc(list).forEach(d=>{const k=sameName(d.name);if(!m.has(k))m.set(k,[]);m.get(k).push(d);});return [...m.values()].map(g=>g.sort((a,b)=>sizeNum(a.size)-sizeNum(b.size)));};
+const szTag=d=>d.size?`<span class="sz">${esc(d.size)} l</span>`:'';
+/* Kachel für ein Getränk oder eine Gruppe mit mehreren Größen */
+function drinkTile(g,o){
+  if(g.length===1&&!g[0].size){const k=g[0],q=o.q(k);
+    return `<div class="tile ${q?'on':''}"><button class="tap" data-a="${o.a}" data-d="${k.id}" data-n="1" ${o.dis(k)?'disabled':''} aria-label="${esc(k.name)} ${o.lab}">${drinkPic(k)}<b>${esc(k.name)}</b>${badgeOf(k.name)}<span class="mute num">${o.sub(k)}</span><span class="q num ${cnt(o.key(k))}">${q}×</span></button>${q?`<button class="minus" data-a="${o.a}" data-d="${k.id}" data-n="-1" aria-label="${esc(k.name)} weniger">−</button>`:''}</div>`;}
+  const on=g.some(k=>o.q(k));
+  return `<div class="tile wide ${on?'on':''}"><div class="gh">${drinkPic(g[0])}<b>${esc(g[0].name)}</b>${badgeOf(g[0].name)}</div><div class="gv">${g.map(k=>{const q=o.q(k);return `<div class="vv ${q?'on':''}"><button class="tap" data-a="${o.a}" data-d="${k.id}" data-n="1" ${o.dis(k)?'disabled':''} aria-label="${esc(fullN(k))} l ${o.lab}">${szTag(k)||'<span class="sz">normal</span>'}<span class="mute num">${o.sub(k)}</span><span class="q num ${cnt(o.key(k))}">${q}×</span></button>${q?`<button class="minus" data-a="${o.a}" data-d="${k.id}" data-n="-1" aria-label="${esc(fullN(k))} weniger">−</button>`:''}</div>`;}).join('')}</div></div>`;
+}
 const drinkPic=k=>{const key=iconKey(k);return svg(ICONS[key][1]);};
 const badgeOf=name=>{const n=name.toLowerCase(),t=/zero/.test(n)?'Zero':/light|diet/.test(n)?'Light':/alkoholfrei|0[,.]0/.test(n)?'0,0':'';return t?`<span class="tag">${t}</span>`:'';};
 const GROUP=svg('<circle cx="12" cy="8" r="3.500"/><path d="M5.500 20a6.500 6.500 0 0 1 13 0"/><circle cx="4.500" cy="11" r="2"/><circle cx="19.500" cy="11" r="2"/>','inline');
@@ -988,8 +1007,7 @@ function evening(){
   if(st===1){
     if(!S.meta.drinks.length) h+='<div class="empty">Die Karte ist noch leer.<br><button class="btn small" style="margin-top:12px" data-a="tab" data-v="drinks">Getränke anlegen</button></div>';
     else{
-      h+='<p class="mute">Tipp alle Getränke von der Rechnung an.</p><div class="tiles">'+abc(menu()).map(k=>{const q=d.pot[k.id]||0;
-        return `<div class="tile ${q?'on':''}"><button class="tap" data-a="pot" data-d="${k.id}" data-n="1" aria-label="${esc(k.name)} dazu">${drinkPic(k)}<b>${esc(k.name)}</b>${badgeOf(k.name)}<span class="mute num">${eur(k.price)}</span><span class="q num ${cnt('pot'+k.id)}">${q}×</span></button>${q?`<button class="minus" data-a="pot" data-d="${k.id}" data-n="-1" aria-label="${esc(k.name)} weniger">−</button>`:''}</div>`;}).join('')+'</div>'+toCard;
+      h+='<p class="mute">Tipp alle Getränke von der Rechnung an.</p><div class="tiles">'+groupsOf(menu()).map(g=>drinkTile(g,{a:'pot',lab:'dazu',q:k=>d.pot[k.id]||0,dis:()=>false,sub:k=>eur(k.price),key:k=>'pot'+k.id})).join('')+'</div>'+toCard;
     }
     h+=`<div style="margin-top:14px"><label for="bill">Rechnungsbetrag in € <span id="auto">${d.bill?'(von Hand)':'(automatisch)'}</span></label><input class="big num" id="bill" inputmode="decimal" placeholder="0" value="${esc(d.bill||money(potSum()))}" autocomplete="off"></div><div id="hint"></div>`;
     h+=actions('next',billC()>0);
@@ -1000,8 +1018,7 @@ function evening(){
     h+=`<div class="chips">${ps.map(p=>`<button class="chip" data-a="pick" data-id="${p.id}" aria-pressed="${p.id===who}">${esc(p.name)} <small class="num">${eur(drinkSum(p.id))}</small></button>`).join('')}</div>`;
     h+=`<p class="row" style="margin:16px 0 10px"><span class="grow">Getränke von <b>${esc(person(who).name)}</b></span><span class="mute num">noch ${left} offen</span></p>`;
     if(!potItems().length) h+='<div class="empty">Im Pot liegt nichts. Die Rechnung wird dann gleich pro Kopf geteilt.</div>';
-    else h+='<div class="tiles">'+potItems().map(k=>{const q=(d.orders[who]||{})[k.id]||0,rest=d.pot[k.id]-taken(k.id);
-        return `<div class="tile ${q?'on':''}"><button class="tap" data-a="order" data-d="${k.id}" data-n="1" ${rest>0?'':'disabled'} aria-label="${esc(k.name)} für ${esc(person(who).name)}">${drinkPic(k)}<b>${esc(k.name)}</b>${badgeOf(k.name)}<span class="mute num">${rest} offen</span><span class="q num ${cnt(who+k.id)}">${q}×</span></button>${q?`<button class="minus" data-a="order" data-d="${k.id}" data-n="-1" aria-label="${esc(k.name)} weniger">−</button>`:''}</div>`;}).join('')+'</div>';
+    else h+='<div class="tiles">'+groupsOf(potItems()).map(g=>drinkTile(g,{a:'order',lab:'für '+esc(person(who).name),q:k=>(d.orders[who]||{})[k.id]||0,dis:k=>d.pot[k.id]-taken(k.id)<=0,sub:k=>(d.pot[k.id]-taken(k.id))+' offen',key:k=>who+k.id})).join('')+'</div>';
     if(left) h+=`<div class="note">${left} ${left===1?'Getränk ist':'Getränke sind'} noch offen. Was offen bleibt, wird gleich pro Kopf geteilt.</div>`;
     else if(billC()!==potSum()) h+=`<div class="note">Rechnung und Getränke weichen um ${eur(Math.abs(billC()-potSum()))} ab. Die Differenz wird gleich pro Kopf verteilt.</div>`;
     h+=actions('next',true);
@@ -1104,9 +1121,14 @@ const importBox=()=>importing?'<div class="card" style="margin-top:14px"><label 
 function drinks(){
   let h='<h1>Getränkekarte</h1><p class="mute">Einmal anlegen, an jedem Abend antippen.</p>'+addDrinkForm()+'<div class="stack" style="margin-top:14px">';
   if(!S.meta.drinks.length) h+='<div class="empty">Noch kein Getränk. Zum Beispiel „Cola“ mit dem Preis aus der Klause.</div>';
-  abc().forEach(d=>{
-    h+=editDrink===d.id?`<form class="card" data-f="edit" data-id="${d.id}" ${d.icon?`data-icon="${d.icon}"`:''}><label for="en">Name</label><input id="en" value="${esc(d.name)}" maxlength="30"><label for="ep" style="margin-top:10px">Preis in €</label><input id="ep" inputmode="decimal" value="${(d.price/100).toFixed(2).replace('.',',')}">${picker(d.name,d.icon)}<button class="btn small" style="margin-top:12px">Speichern</button></form>`
-    :`<div class="card ${arrive(d.id)}" data-row="${d.id}"><div class="row">${drinkPic(d)}<b class="grow">${esc(d.name)} ${badgeOf(d.name)}</b><span class="amount num">${eur(d.price)}</span></div><div class="row" style="justify-content:flex-end"><button class="link" data-a="edit" data-id="${d.id}">Ändern</button><button class="link" data-a="deldrink" data-id="${d.id}">${armed==='d'+d.id?'Wirklich löschen?':'Löschen'}</button></div></div>`;
+  groupsOf(S.meta.drinks).forEach(g=>{
+    const one=g.length===1&&!g[0].size;
+    h+=`<div class="card dgrp"><div class="row">${drinkPic(g[0])}<b class="grow">${esc(g[0].name)} ${badgeOf(g[0].name)}</b>${one?`<span class="amount num">${eur(g[0].price)}</span>`:''}</div>`;
+    g.forEach(d=>{
+      h+=editDrink===d.id?`<form class="dform" data-f="edit" data-id="${d.id}" ${d.icon?`data-icon="${d.icon}"`:''}><label for="en">Name</label><input id="en" value="${esc(d.name)}" maxlength="30"><div class="row2"><div><label for="es">Größe in l (optional)</label><input id="es" inputmode="decimal" placeholder="z. B. 0,3" value="${esc(d.size||'')}"></div><div><label for="ep">Preis in €</label><input id="ep" inputmode="decimal" value="${(d.price/100).toFixed(2).replace('.',',')}"></div></div>${picker(d.name,d.icon)}<button class="btn small" style="margin-top:12px">Speichern</button></form>`
+      :`<div class="vrow ${arrive(d.id)}" data-row="${d.id}">${one?'':`${szTag(d)||'<span class="sz">normal</span>'}<span class="amount num">${eur(d.price)}</span>`}<span class="grow"></span><button class="link" data-a="edit" data-id="${d.id}">Ändern</button><button class="link" data-a="deldrink" data-id="${d.id}">${armed==='d'+d.id?'Wirklich löschen?':'Löschen'}</button></div>`;
+    });
+    h+='</div>';
   });
   return h+'</div>'+importBox();
 }
@@ -1181,6 +1203,7 @@ function renderSheet(first){
 /* ---------- Darstellung ---------- */
 function render(){
   if(spit)return renderSpit();
+  if(migrateDrinks())saveMeta();
   const sc=$('#scroll'),y=sc.scrollTop;
   const old=sc.querySelector('.meter i');if(old){const full=old.parentElement.getBoundingClientRect().width;if(full)lastPct=old.getBoundingClientRect().width/full*100;}
   sc.innerHTML=`<header><span class="logo">Klaus<b>€</b></span>${QHOME}</header><div class="${anim}">${tab==='evening'?evening():tab==='drinks'?drinks():history_()}</div>${tab==='history'?'<p class="mute" id="sync" style="margin-top:18px;text-align:center"></p>':''}`;
@@ -1336,7 +1359,7 @@ function editEvening(id){
     if(!q){q={id:uid(),name:p.name,splid:!!p.splid,n:Date.now()};S.meta.people.push(q);saveMeta();}
     d.ids.push(q.id);d.orders[q.id]={};d.notes[q.id]=Object.assign({},p.have||p.given);d.given[q.id]=Object.assign({},p.given);
     p.items.forEach(it=>{
-      let k=S.meta.drinks.find(x=>sameName(x.name)===sameName(it.name))||d.extra.find(x=>x.name===it.name&&x.price===it.price);
+      let k=S.meta.drinks.find(x=>sameName(fullN(x))===sameName(it.name))||d.extra.find(x=>x.name===it.name&&x.price===it.price);
       if(!k){k={id:'alt-'+uid(),name:it.name,price:it.price};d.extra.push(k);}
       d.prices[k.id]=it.price;d.orders[q.id][k.id]=(d.orders[q.id][k.id]||0)+it.qty;d.pot[k.id]=(d.pot[k.id]||0)+it.qty;
     });
@@ -1488,12 +1511,12 @@ document.addEventListener('submit',e=>{
     if(!p){p={id:uid(),name,splid:false,n:Date.now()};S.meta.people.push(p);added=p.id;saveMeta();}
     if(!D().ids.includes(p.id))D().ids.push(p.id);D().given=null;bump='ids';focus='#pn';
   }else{
-    const name=val(kind==='edit'?'#en':'#dn'),price=parse(val(kind==='edit'?'#ep':'#dp'));
-    const twin=name&&S.meta.drinks.find(x=>x.id!==f.dataset.id&&sameName(x.name)===sameName(name));
-    if(!name||!price||twin){msg=twin?`„${twin.name}“ steht schon auf der Karte.`:'Gib einen Namen und einen Preis ein, zum Beispiel 3,50.';
+    const name=val(kind==='edit'?'#en':'#dn'),price=parse(val(kind==='edit'?'#ep':'#dp')),size=normSize(val(kind==='edit'?'#es':'#ds'));
+    const twin=name&&S.meta.drinks.find(x=>x.id!==f.dataset.id&&sameName(fullN(x))===sameName(fullN({name,size})));
+    if(!name||!price||twin){msg=twin?`„${fullN(twin)}“ steht schon auf der Karte.`:'Gib einen Namen und einen Preis ein, zum Beispiel 3,50.';
       const keep=[...f.querySelectorAll('input')].map(i=>[i.id,i.value]);const icon=f.dataset.icon;render();if(icon){const nf=$(kind==='edit'?'#en':'#dn').closest('form');nf.dataset.icon=icon;markPick(nf,icon);}keep.forEach(([i,v])=>{const x=document.getElementById(i);if(x)x.value=v;});const nm=document.getElementById(kind==='edit'?'en':'dn');if(nm)nm.dispatchEvent(new Event('input',{bubbles:true}));return;}
-    if(kind==='edit'){Object.assign(S.meta.drinks.find(x=>x.id===f.dataset.id),{name,price});if(f.dataset.icon)S.meta.drinks.find(x=>x.id===f.dataset.id).icon=f.dataset.icon;editDrink=null;}
-    else{const k={id:uid(),name,price};if(f.dataset.icon)k.icon=f.dataset.icon;S.meta.drinks.push(k);added=k.id;focus='#dn';}
+    if(kind==='edit'){const t=S.meta.drinks.find(x=>x.id===f.dataset.id);Object.assign(t,{name,price});if(size)t.size=size;else delete t.size;if(f.dataset.icon)S.meta.drinks.find(x=>x.id===f.dataset.id).icon=f.dataset.icon;editDrink=null;}
+    else{const k={id:uid(),name,price};if(size)k.size=size;if(f.dataset.icon)k.icon=f.dataset.icon;S.meta.drinks.push(k);added=k.id;focus='#dn';}
     D().given=null;saveMeta();
   }
   local();render();if(focus&&$(focus))$(focus).focus({preventScroll:true});
