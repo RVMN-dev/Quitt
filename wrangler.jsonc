@@ -1,0 +1,11 @@
+{
+  // Wird beim Einrichten von werkzeug/cloud.py ausgefüllt
+  "name": "quitt-dienst",
+  "account_id": "WIRD_BEIM_EINRICHTEN_EINGETRAGEN",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-08-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "quitt", "database_id": "WIRD_BEIM_EINRICHTEN_EINGETRAGEN", "migrations_dir": "server/tabellen" }],
+  // Jede Minute nachsehen, ob noch Nachrichten offen sind
+  "triggers": { "crons": ["* * * * *"] },
+  "observability": { "enabled": true }
+}

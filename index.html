@@ -631,6 +631,64 @@ body{position:relative!important;inset:auto!important;margin:0;height:100vh;heig
 #qph{transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .5s}
 #quitt.gated #qph{transform:scale(.95);filter:brightness(.6)}
 .qw{position:relative;width:100%;height:100%;pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent}.qw .qc{pointer-events:none}
+/* Quitt-Dienst: Abfragen, Werkzeugleiste, Dev Screen */
+.qd-wrap{position:absolute;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.qd-wrap.on{pointer-events:auto}
+.qd-scrim{position:absolute;inset:0;background:rgba(4,4,8,.62);opacity:0;transition:opacity .3s}
+.qd-wrap.on .qd-scrim{opacity:1}
+.qd-card{position:relative;width:100%;max-width:480px;box-sizing:border-box;padding:26px 20px calc(22px + env(safe-area-inset-bottom,0px));border-radius:28px 28px 0 0;background:linear-gradient(160deg,#1d1a22,#111016);border:1px solid rgba(255,255,255,.09);border-bottom:0;color:#f4f1f6;transform:translateY(105%);transition:transform .42s cubic-bezier(.2,.9,.25,1);max-height:88%;overflow:auto}
+.qd-wrap.on .qd-card{transform:none}
+.qd-wrap.fix .qd-card{border-radius:28px;margin:0 12px;transform:translateY(30px) scale(.96);opacity:0;transition:transform .42s cubic-bezier(.2,.9,.25,1),opacity .3s}
+.qd-wrap.fix{align-items:center}.qd-wrap.fix.on .qd-card{transform:none;opacity:1}
+.qd-card h2{margin:4px 0 6px;font-size:24px}.qd-emo{font-size:38px;line-height:1}
+.qd-mute{color:#9d97a6;margin:0 0 14px;line-height:1.4}.qd-small{font-size:13px}
+.qd-card input,.qd-card textarea{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:18px;color:#fff;background:#0b0a0f;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 16px;outline:none;transition:border-color .2s}
+.qd-card textarea{font-size:16px;resize:none}
+.qd-card input:focus,.qd-card textarea:focus{border-color:#FF6D29}
+.qd-prev{min-height:18px;font-size:13px;color:#FF8A55;margin:6px 2px 8px}
+.qd-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.qd-chips button{padding:8px 14px;border-radius:99px;background:#1f1c25;border:1px solid rgba(255,255,255,.1);color:#ddd;font:inherit;font-size:15px;transition:all .2s}
+.qd-chips button.on{background:linear-gradient(135deg,#FF6D29,#C50337);border-color:transparent;color:#fff}
+.qd-btn{display:block;width:100%;margin-top:10px;padding:15px;border-radius:18px;border:0;font:inherit;font-weight:700;font-size:16px;color:#fff;background:linear-gradient(135deg,#FF6D29,#C50337);transition:opacity .2s,transform .15s}
+.qd-btn:active{transform:scale(.98)}.qd-btn:disabled{opacity:.4}
+.qd-btn.ghost{background:transparent;color:#aaa3b3}
+.qd-err{color:#ff6b8a;min-height:18px;margin:6px 2px 0;font-size:14px}
+#qdtools{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;z-index:5;display:flex;gap:8px;opacity:0;transition:opacity .6s .4s}
+#quitt:has(#qmenu.show) #qdtools{opacity:1}
+#qdtools button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);font-size:18px;display:grid;place-items:center}
+#qdtools button.dev{border-color:rgba(255,109,41,.5)}
+#qword{pointer-events:auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.qd-toast{position:absolute;left:50%;bottom:calc(30px + env(safe-area-inset-bottom,0px));z-index:200;transform:translate(-50%,20px);opacity:0;padding:12px 18px;border-radius:99px;background:#26222c;color:#fff;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.4);transition:all .3s;white-space:nowrap}
+.qd-toast.on{opacity:1;transform:translate(-50%,0)}
+#qdev{position:absolute;inset:0;z-index:110;background:#09080c;color:#f1eef4;overflow:auto;-webkit-overflow-scrolling:touch;transform:translateY(100%);transition:transform .45s cubic-bezier(.2,.9,.25,1)}
+#qdev.on{transform:none}
+.qdv-in{max-width:480px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(30px + env(safe-area-inset-bottom,0px))}
+#qdev header{display:flex;align-items:center;gap:8px;position:sticky;top:0;padding:8px 0;background:#09080c;z-index:2}
+#qdev header b{flex:1;font-size:24px}
+#qdev header button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:#16141b;color:#fff;font-size:17px}
+#qdev h3{margin:24px 0 8px;font-size:15px;letter-spacing:.02em}
+.qdv-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.qdv-kpi div{padding:12px 6px;border-radius:16px;background:linear-gradient(160deg,#1b1820,#121016);border:1px solid rgba(255,255,255,.07);text-align:center}
+.qdv-kpi b{display:block;font-size:22px;background:linear-gradient(135deg,#FF6D29,#ff3d6e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.qdv-kpi small{font-size:11px;color:#9d97a6}
+.qdv-box{border-radius:18px;background:#131118;border:1px solid rgba(255,255,255,.07);padding:6px 12px}
+.qdv-n+.qdv-n{border-top:1px solid rgba(255,255,255,.06)}
+.qdv-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;background:none;border:0;color:inherit;font:inherit;text-align:left}
+.qdv-av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,#FF6D29,#C50337);color:#fff}
+.qdv-t{display:flex;flex-direction:column;min-width:0}.qdv-t small{color:#9d97a6;font-size:12.5px;margin-top:2px}
+.qdt{font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;margin-right:3px}.qdt.k{background:rgba(255,109,41,.18);color:#FF8A55}.qdt.s{background:rgba(197,3,55,.25);color:#ff5c85}
+.qdv-more{padding:0 0 12px 50px}
+.qdv-ren{display:flex;gap:8px}.qdv-ren input{flex:1;min-width:0;font:inherit;color:#fff;background:#0b0a0f;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:9px 12px}
+.qdv-ren button,.qdv-btns button,.qdv-test button,.qdv-fb button,.qdv-wide{font:inherit;font-size:13.5px;font-weight:600;color:#fff;background:#221f28;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:9px 12px}
+.qdv-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.qdv-btns .rot{color:#ff6b8a}
+.qdv-test{display:flex;align-items:center;gap:6px;padding:8px 0}.qdv-test+.qdv-test{border-top:1px solid rgba(255,255,255,.06)}.qdv-test span{flex:1;font-size:14.5px;min-width:0}
+.qdv-test button:last-child{background:linear-gradient(135deg,#FF6D29,#C50337);border-color:transparent}
+.qdv-fb{padding:10px 0}.qdv-fb+.qdv-fb{border-top:1px solid rgba(255,255,255,.06)}.qdv-fb p{margin:4px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}.qdv-fb.ok{opacity:.5}
+.qdv-fe{padding:8px 0;font-size:13.5px}.qdv-fe+.qdv-fe{border-top:1px solid rgba(255,255,255,.06)}.qdv-fe pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11.5px;color:#c9c3d0;background:#0b0a0f;border-radius:10px;padding:8px;margin:6px 0 0}
+.qdv-wide{display:block;width:100%;margin:8px 0}
+.qdv-c{padding:9px 0;font-size:14.5px;line-height:1.35}.qdv-c+.qdv-c{border-top:1px solid rgba(255,255,255,.06)}.qdv-c.b{color:#ffb35c}
+.qdv-s{display:flex;justify-content:space-between;gap:10px;padding:8px 0;font-size:14.5px}.qdv-s+.qdv-s{border-top:1px solid rgba(255,255,255,.06)}.qdv-s span{color:#c9c3d0}
+.qdv-link{background:none;border:0;color:#FF8A55;font:inherit;text-decoration:underline;padding:0}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="qhg" gradientUnits="userSpaceOnUse" x1="110" y1="420" x2="410" y2="90"><stop offset="0" stop-color="#FF6D29"/><stop offset="1" stop-color="#C50337"/></linearGradient></defs></svg>
 <div id="quitt">
@@ -1272,7 +1330,7 @@ document.addEventListener('click',e=>{
   if(a==='open'){openEv=openEv===id?'':id;armed='';}
   if(a==='trash'){
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sicher?';return;}
-    leave(id,()=>{S.evenings=S.evenings.filter(x=>x.id!==id);S.deleted.push(id);if(d.edit&&d.editId===id)restoreDraft();if(openEv===id)openEv='';flush();render();});return;}
+    leave(id,()=>{const ge=S.evenings.find(x=>x.id===id);if(ge&&typeof QD!=='undefined')QD.melden('k-del',{d:ge.date});S.evenings=S.evenings.filter(x=>x.id!==id);S.deleted.push(id);if(d.edit&&d.editId===id)restoreDraft();if(openEv===id)openEv='';flush();render();});return;}
   if(a==='edit'){editDrink=id;armed='';}
   if(a==='deldrink'){if(twice('d'+id))leave(id,()=>{S.meta.drinks=S.meta.drinks.filter(x=>x.id!==id);saveMeta();render();});return;}
   if(a==='manage'){sheet={type:'names'};armed='';}
@@ -1283,7 +1341,8 @@ document.addEventListener('click',e=>{
     const rec=sheet.rec,go=()=>{
       const l=splidText(rec).filter(x=>!SPDATA.entries.some(e=>e.id===x.id));if(!l.length){renderSheet();return;}
       const t0=Date.now();l.forEach((x,i)=>SPDATA.entries.push({id:x.id,type:'a',title:x.title,date:rec.date,ts:t0+i,payer:x.payer,amount:x.amount,shares:{[x.for]:x.amount}}));
-      spSave();renderSheet();spitFly();};
+      spSave();renderSheet();spitFly();
+      if(typeof QD!=='undefined'){const a={};l.forEach(x=>a[x.for]=(a[x.for]||0)+x.amount);QD.melden('s-klause',{d:rec.date,n:l.length,a});}};
     Q.need('s',go);return;}
   if(a==='close'){sheet=null;armed='';}
   if(a==='copy'){
@@ -1372,7 +1431,9 @@ function editEvening(id){
 }
 const restoreDraft=()=>{S.draft=S.backup||fresh();delete S.backup;};
 function doSave(){
-  const r=record();if(!r)return;S.evenings=S.evenings.filter(x=>x.id!==r.id).concat(r);if(D().edit)restoreDraft();else S.draft=fresh();tab='history';openEv='';openMonth=r.date.slice(0,7);anim='slide-l';lastPct=0;lastCash=0;flush();render();moveBar();
+  const r=record();if(!r)return;const oldE=D().edit&&S.evenings.find(x=>x.id===r.id),anteile=e=>Object.fromEntries(e.people.map(p=>[p.name,p.share]));
+  if(typeof QD!=='undefined')QD.melden(oldE?'k-edit':'k-neu',{id:r.id,d:r.date,n:r.people.length,b:r.bill,a:anteile(r),...(oldE?{alt:anteile(oldE)}:{})});
+  S.evenings=S.evenings.filter(x=>x.id!==r.id).concat(r);if(D().edit)restoreDraft();else S.draft=fresh();tab='history';openEv='';openMonth=r.date.slice(0,7);anim='slide-l';lastPct=0;lastCash=0;flush();render();moveBar();
 }
 function askSave(){
   const el=document.createElement('div');el.id='confirm';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Abend speichern');
@@ -1938,6 +1999,7 @@ function saveEntry(){
   sp.before=balances();
   if(F.id)SPDATA.entries=SPDATA.entries.map(x=>x.id===F.id?ent:x);else SPDATA.entries.push(ent);
   spSave();
+  if(typeof QD!=='undefined')QD.melden(edited?'s-edit':kind==='pay'?'s-pay':'s-neu',kind==='pay'&&!edited?{id:ent.id,von:ent.payer,an:Object.keys(ent.shares)[0],b:ent.amount}:{id:ent.id,t:ent.title,b:ent.amount,a:ent.shares});
   const ok=$('#spform .ok');ok.classList.add('pop');ok.disabled=true;
   const land=()=>{anim='slide-l';render();moveBar();};
   setTimeout(()=>{closeForm();sp.tab='s-over';sp.settle=false;if(reduced())land();else finale(kind,edited,land);},reduced()?0:380);
@@ -2077,7 +2139,7 @@ document.addEventListener('click',e=>{
   if(a==='edit'){const x=SPDATA.entries.find(y=>y.id===b.dataset.id);if(x)openForm(x.type,x);return;}
   if(a==='gtrash'){
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sicher?';return;}
-    const d=b.dataset.d,row=b.closest('.swipe');row.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-60px)'}],{duration:240,fill:'forwards'}).finished.then(()=>{sp.before=balances();SPDATA.entries=SPDATA.entries.filter(y=>!(isKl(y)&&y.date===d));spSave();render();});return;
+    const d=b.dataset.d,row=b.closest('.swipe');row.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-60px)'}],{duration:240,fill:'forwards'}).finished.then(()=>{const gl=SPDATA.entries.filter(y=>isKl(y)&&y.date===d);if(gl.length&&typeof QD!=='undefined')QD.melden('s-del',{t:gl[0].title,b:gl.reduce((q,y)=>q+y.amount,0)});sp.before=balances();SPDATA.entries=SPDATA.entries.filter(y=>!(isKl(y)&&y.date===d));spSave();render();});return;
   }
   if(a==='ctx'){ctxSheet();return;}
   if(a==='gedit'){groupDate(b.dataset.d);return;}
@@ -2090,7 +2152,7 @@ document.addEventListener('click',e=>{
   }
   if(a==='trash'){
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sicher?';return;}
-    const row=b.closest('.swipe');row.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-60px)'}],{duration:240,fill:'forwards'}).finished.then(()=>{sp.before=balances();SPDATA.entries=SPDATA.entries.filter(y=>y.id!==b.dataset.id);spSave();render();});return;
+    const row=b.closest('.swipe');row.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-60px)'}],{duration:240,fill:'forwards'}).finished.then(()=>{const de=SPDATA.entries.find(y=>y.id===b.dataset.id);if(de&&typeof QD!=='undefined')QD.melden('s-del',{t:de.title,b:de.amount});sp.before=balances();SPDATA.entries=SPDATA.entries.filter(y=>y.id!==b.dataset.id);spSave();render();});return;
   }
   if(F){
     const el=$('#spform');
@@ -2248,6 +2310,7 @@ function spStart(){SPS.started=true;if(SPS.code)spConnect(SPS.code);addEventList
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 syncDate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDate();});setInterval(syncDate,60000);
 render();moveBar(true);try{start();}catch(e){console.error(e);}
+const QVER='quitt-v24';
 /* ---------- Quitt: Intro, Startmenü, Wechsel zwischen Klaus€ und Sp\it ---------- */
 const Q=(()=>{
 const g=id=>document.getElementById(id),qR=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -2300,15 +2363,15 @@ function frame(t){
   }
   const m=30;A(goo,{x:bx[0]-m,y:bx[1]-m,width:bx[2]-bx[0]+2*m,height:bx[3]-bx[1]+2*m});
 }
-let t0=0,raf=0,running=false,ready=false,busy=false;const timers=[];
+let t0=0,raf=0,running=false,ready=false,busy=false;const rq=[];const timers=[];
 const later=(ms,fn)=>timers.push(setTimeout(fn,ms));
 function finish(){
-  running=false;cancelAnimationFrame(raf);LS.style.visibility='hidden';if(liqAnim)liqAnim.cancel();crisp.setAttribute('visibility','visible');
+  running=false;cancelAnimationFrame(raf);LS.style.visibility='hidden';g('qskip').hidden=true;if(liqAnim)liqAnim.cancel();crisp.setAttribute('visibility','visible');
   const d=qR()?0:1;
   if(d)g('qpop').animate([{transform:'scale(1)'},{transform:'scale(1.07)'},{transform:'scale(.97)'},{transform:'scale(1)'}],{duration:480,easing:'ease-out'});
   later(150*d,()=>hero.classList.add('word'));
   later(700*d,()=>{hero.classList.add('up');orbs.classList.add('on');menu.classList.add('show');});
-  later(1000*d,()=>{ready=true;});
+  later(1000*d,()=>{ready=true;rq.splice(0).forEach(f=>f());});
   later(1500*d,()=>{hero.classList.add('idle');menu.classList.add('idle');});
 }
 function loop(){const t=performance.now()-t0;if(t>=T_DONE){frame(T_DONE);finish();return;}frame(t);raf=requestAnimationFrame(loop);}
@@ -2379,10 +2442,243 @@ function home(){
   box0.animate([{opacity:0,transform:'scale(1.1)'},{opacity:1,transform:'none'}],{duration:560,easing:ease}).finished.then(()=>setBg('#08080c'));
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-q=home]')){e.stopPropagation();home();}},true);
-return {intro,curtain,home,need};
+/* Von außen (Benachrichtigung) direkt in einen Bereich springen */
+function go(a,cb){
+  const fertig=()=>setTimeout(()=>cb&&cb(),750);
+  if(!box0.hidden){if(busy)return;busy=true;need(a,()=>{openApp(a==='s');fertig();},release);return;}
+  const cur=(typeof spit!=='undefined'&&spit)?'s':'k';
+  if(cur===a){cb&&cb();return;}
+  need(a,()=>curtain(a==='s',()=>swapMode(a==='s'),()=>cb&&cb()));
+}
+const onReady=f=>ready?f():rq.push(f);
+return {intro,curtain,home,need,go,ready:onReady};
 })();
 
 Q.intro();
+/* ---------- Quitt-Dienst: Name, Benachrichtigungen, Feedback, Fehler, Dev Screen ---------- */
+const QD=(()=>{
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}};
+const el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild;};
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gross=n=>String(n||'').trim().replace(/\s+/g,' ').slice(0,30).replace(/(^|[\s-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+let base=null,ready=false;const wait=[];
+fetch('dienst.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{base=j&&j.url||null;}).catch(()=>{}).finally(()=>{ready=true;wait.splice(0).forEach(f=>f());});
+const when=()=>ready?Promise.resolve():new Promise(r=>wait.push(r));
+const id=()=>{let i=LS('quitt-id');if(!i){i=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9_-]/g,'');LS('quitt-id',i);}return i;};
+const name=()=>LS('quitt-name')||'';
+const devTok=()=>LS('quitt-dev')||'';
+async function api(weg,d,auth){await when();if(!base)throw new Error('kein Dienst');const r=await fetch(base+'/api/'+weg,{method:'POST',headers:Object.assign({'content-type':'application/json'},auth?{authorization:'Bearer '+devTok()}:{}),body:JSON.stringify(d||{}),keepalive:true});let j=null;try{j=await r.json();}catch(e){}if(!r.ok){const e=new Error((j&&j.fehler)||('HTTP '+r.status));e.status=r.status;throw e;}return j;}
+const b64=s=>{const p=s.replace(/-/g,'+').replace(/_/g,'/');return Uint8Array.from(atob(p+'='.repeat((4-p.length%4)%4)),c=>c.charCodeAt(0));};
+async function fp(t,code){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('quitt:'+t+':'+code));return btoa(String.fromCharCode(...new Uint8Array(d))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+async function gruppen(){const g=[];for(const [t,k] of [['k','klause-code'],['s','spit-code']]){const c=LS(k);if(c)g.push({t,h:await fp(t,c)});}return g;}
+const geraet=()=>{const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'Browser';};
+const kannPush=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+async function abo(neu){if(!kannPush())return null;const w=await navigator.serviceWorker.ready;let s=await w.pushManager.getSubscription();if(!s&&neu){await when();const r=await fetch(base+'/api/schluessel');const {k}=await r.json();s=await w.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k)});}return s;}
+let gemeldet=false;
+async function hallo(extra={}){
+  if(!name())return;
+  try{let push;if(kannPush()&&Notification.permission==='granted'){const s=await abo(false);if(s)push=s.toJSON();}
+    const j=await api('hallo',Object.assign({id:id(),name:name(),g:await gruppen(),geraet:geraet(),version:typeof QVER!=='undefined'?QVER:'',push,neu:gemeldet?0:1},extra));gemeldet=true;
+    if(j&&j.name&&j.name!==name())LS('quitt-name',j.name);
+  }catch(e){}
+}
+/* Ereignis melden: art z. B. 'k-neu', 's-pay'. Läuft im Hintergrund und darf scheitern. */
+async function melden(art,d){if(!name())return;try{const c=LS(art[0]==='k'?'klause-code':'spit-code');if(!c)return;await api('melden',{id:id(),art,g:{t:art[0],h:await fp(art[0],c)},d});}catch(e){}}
+/* Fehler einsammeln, höchstens 5 pro Öffnen */
+let fz=0;const fehler=t=>{if(fz++>=5)return;api('fehler',{id:id(),text:String(t).slice(0,1500),version:typeof QVER!=='undefined'?QVER:''}).catch(()=>{});};
+addEventListener('error',e=>fehler((e.message||'Fehler')+' @ '+(e.filename||'').split('/').pop()+':'+(e.lineno||0)+(e.error&&e.error.stack?'\n'+e.error.stack.split('\n').slice(0,4).join('\n'):'')));
+addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&r.message==='kein Dienst')return;fehler('Promise: '+(r&&(r.stack||r.message)||r));});
+
+/* ---------- Bausteine ---------- */
+const PH=()=>document.getElementById('qph')||document.body;
+function sheet(html,cls=''){
+  const s=el(`<div class="qd-wrap ${cls}"><div class="qd-scrim"></div><div class="qd-card" role="dialog" aria-modal="true">${html}</div></div>`);
+  document.body.appendChild(s);requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.add('on')));
+  s.close=()=>{s.classList.remove('on');setTimeout(()=>s.remove(),320);};return s;
+}
+const kennt=()=>{const n=new Set();try{(S.meta.people||[]).forEach(p=>n.add(gross(p.name)));}catch(e){}try{(SPDATA.members||[]).forEach(m=>n.add(gross(m)));}catch(e){}return [...n].filter(Boolean).sort((a,b)=>a.localeCompare(b,'de'));};
+
+/* ---------- Name: einmalig, nicht zu überspringen ---------- */
+function frageName(fertig){
+  if(name()){fertig&&fertig();return;}
+  const s=sheet(`<div class="qd-emo">👋</div><h2>Wie heißt du?</h2><p class="qd-mute">Damit die anderen sehen, wer etwas eingetragen hat. Du musst das nur einmal machen.</p>
+  <input id="qdname" maxlength="30" autocomplete="given-name" autocapitalize="words" placeholder="Dein Vorname" aria-label="Dein Name">
+  <div class="qd-prev" id="qdprev"></div>
+  ${kennt().length?`<p class="qd-mute qd-small">Oder antippen:</p><div class="qd-chips">${kennt().map(n=>`<button data-n="${h(n)}">${h(n)}</button>`).join('')}</div>`:''}
+  <button class="qd-btn" id="qdok" disabled>Weiter</button>`,'fix');
+  const i=s.querySelector('#qdname'),ok=s.querySelector('#qdok'),pv=s.querySelector('#qdprev');
+  const upd=()=>{const v=gross(i.value);ok.disabled=!v;pv.textContent=v&&v!==i.value.trim()?'Wird gespeichert als: '+v:'';s.querySelectorAll('.qd-chips button').forEach(b=>b.classList.toggle('on',b.dataset.n===v));};
+  i.addEventListener('input',upd);i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!ok.disabled)ok.click();});
+  s.querySelectorAll('.qd-chips button').forEach(b=>b.addEventListener('click',()=>{i.value=b.dataset.n;upd();}));
+  ok.addEventListener('click',()=>{const v=gross(i.value);if(!v)return;LS('quitt-name',v);hallo();
+    if(kannPush()&&Notification.permission==='default'&&base){
+      s.querySelector('.qd-card').innerHTML=`<div class="qd-emo">🔔</div><h2>Hallo ${h(v)}!</h2><p class="qd-mute">Willst du Bescheid bekommen, wenn jemand einen Klause-Abend speichert oder etwas in Sp\\it einträgt?</p><button class="qd-btn" id="qdpush">Benachrichtigungen aktivieren</button><button class="qd-btn ghost" id="qdspaeter">Später</button>`;
+      s.querySelector('#qdpush').addEventListener('click',async e=>{e.target.disabled=true;await an();s.close();fertig&&fertig();});
+      s.querySelector('#qdspaeter').addEventListener('click',()=>{s.close();fertig&&fertig();});
+    }else{s.close();fertig&&fertig();}
+  });
+  setTimeout(()=>i.focus(),350);
+}
+
+/* ---------- Benachrichtigungen an / aus ---------- */
+async function an(){
+  if(!kannPush())return false;
+  let p;try{p=await Notification.requestPermission();}catch(e){p='default';}
+  if(p!=='granted'){tools();return false;}
+  try{const s=await abo(true);await hallo({push:s.toJSON()});}catch(e){fehler('Push: '+e.message);}
+  tools();return true;
+}
+async function aus(){try{const w=await navigator.serviceWorker.ready,s=await w.pushManager.getSubscription();if(s)await s.unsubscribe();}catch(e){}await hallo({push:false});tools();}
+async function pushStatus(){if(!kannPush())return 'nein';if(Notification.permission==='denied')return 'gesperrt';try{const w=await navigator.serviceWorker.ready;return (await w.pushManager.getSubscription())&&Notification.permission==='granted'?'an':'aus';}catch(e){return 'aus';}}
+function glocke(){
+  pushStatus().then(st=>{
+    const txt={an:['🔔','Benachrichtigungen sind an.','Ausschalten'],aus:['🔕','Benachrichtigungen sind aus.','Einschalten'],gesperrt:['🔕','Benachrichtigungen sind in den iPhone-Einstellungen gesperrt. Unter Einstellungen › Mitteilungen › Quitt kannst du sie erlauben.',''],nein:['🔕','Benachrichtigungen gehen nur, wenn Quitt über „Zum Home-Bildschirm“ installiert ist.','']}[st];
+    const s=sheet(`<div class="qd-emo">${txt[0]}</div><h2>Benachrichtigungen</h2><p class="qd-mute">${txt[1]}</p>${txt[2]?`<button class="qd-btn" id="qdt">${txt[2]}</button>`:''}<button class="qd-btn ghost" id="qdc">Schließen</button>`);
+    s.querySelector('.qd-scrim').onclick=s.querySelector('#qdc').onclick=()=>s.close();
+    const t=s.querySelector('#qdt');if(t)t.onclick=async()=>{t.disabled=true;if(st==='an')await aus();else await an();s.close();};
+  });
+}
+
+/* ---------- Feedback ---------- */
+function feedback(){
+  const s=sheet(`<div class="qd-emo">💬</div><h2>Feedback</h2><p class="qd-mute">Fehler gefunden oder eine Idee? Das geht direkt an Ramon.</p><textarea id="qdfb" rows="4" maxlength="1000" placeholder="Was möchtest du sagen?"></textarea><button class="qd-btn" id="qdsend" disabled>Senden</button><button class="qd-btn ghost" id="qdc">Abbrechen</button>`);
+  const t=s.querySelector('#qdfb'),b=s.querySelector('#qdsend');t.oninput=()=>b.disabled=!t.value.trim();
+  s.querySelector('.qd-scrim').onclick=s.querySelector('#qdc').onclick=()=>s.close();
+  b.onclick=async()=>{b.disabled=true;b.textContent='Wird gesendet …';try{await api('feedback',{id:id(),text:t.value});s.querySelector('.qd-card').innerHTML='<div class="qd-emo">✅</div><h2>Danke!</h2><p class="qd-mute">Dein Feedback ist angekommen.</p>';setTimeout(()=>s.close(),1400);}catch(e){b.disabled=false;b.textContent='Nochmal senden';}};
+  setTimeout(()=>t.focus(),350);
+}
+
+/* ---------- Werkzeugleiste im Startmenü ---------- */
+function tools(){
+  let t=document.getElementById('qdtools');
+  if(!t){t=el('<div id="qdtools"></div>');PH().appendChild(t);
+    t.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;({bell:glocke,fb:feedback,dev:devScreen})[b.dataset.t]();});}
+  pushStatus().then(st=>{t.innerHTML=(base?`<button data-t="bell" aria-label="Benachrichtigungen">${st==='an'?'🔔':'🔕'}</button><button data-t="fb" aria-label="Feedback senden">💬</button>`:'')+(devTok()?'<button data-t="dev" class="dev" aria-label="Dev Screen">🛠️</button>':'');});
+}
+/* Verstecktes Dev-Login: „Quitt“ 2,5 Sekunden gedrückt halten */
+function geheim(){
+  const w=document.getElementById('qword');if(!w)return;let tm=0;
+  const weg=()=>clearTimeout(tm);
+  w.addEventListener('pointerdown',()=>{tm=setTimeout(()=>{if(navigator.vibrate)navigator.vibrate(30);devTok()?devScreen():login();},2500);});
+  ['pointerup','pointerleave','pointercancel'].forEach(x=>w.addEventListener(x,weg));
+  w.addEventListener('contextmenu',e=>e.preventDefault());
+}
+function login(){
+  const s=sheet(`<div class="qd-emo">🛠️</div><h2>Dev</h2><input id="qdpw" type="password" autocomplete="current-password" placeholder="Passwort" aria-label="Dev-Passwort"><p class="qd-err" id="qderr"></p><button class="qd-btn" id="qdgo">Anmelden</button><button class="qd-btn ghost" id="qdc">Abbrechen</button>`);
+  const p=s.querySelector('#qdpw'),go=s.querySelector('#qdgo');
+  s.querySelector('.qd-scrim').onclick=s.querySelector('#qdc').onclick=()=>s.close();
+  const los=async()=>{go.disabled=true;try{const j=await api('dev/login',{p:p.value,id:id()});LS('quitt-dev',j.token);s.close();tools();devScreen();}catch(e){s.querySelector('#qderr').textContent=e.status===401?'Falsches Passwort.':e.status===429?'Zu viele Versuche, später nochmal.':'Dienst nicht erreichbar.';go.disabled=false;}};
+  go.onclick=los;p.onkeydown=e=>{if(e.key==='Enter')los();};setTimeout(()=>p.focus(),350);
+}
+
+/* ---------- Dev Screen ---------- */
+const ARTEN={'k-neu':'🍻 Neuer Klause-Abend','k-edit':'✏️ Abend geändert','k-del':'🗑️ Abend gelöscht','s-neu':'🧾 Neue Ausgabe','s-edit':'✏️ Buchung geändert','s-del':'🗑️ Buchung gelöscht','s-pay':'💸 Überweisung','s-klause':'🍺➡️💳 Klause in Sp\\it','test':'🔔 Einfacher Test'};
+const vor=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'gerade eben':m<60?`vor ${m} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:m<2880?'gestern':`vor ${Math.round(m/1440)} Tagen`;};
+const am=t=>new Date(t).toLocaleString('de-DE',{day:'numeric',month:'numeric',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+const euro=c=>(Math.round(c)/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+let D=null,sel=null;
+async function devScreen(){
+  let v=document.getElementById('qdev');
+  if(!v){v=el('<div id="qdev" role="dialog" aria-label="Dev Screen"></div>');document.body.appendChild(v);v.addEventListener('click',devKlick);}
+  v.innerHTML='<div class="qdv-in"><header><b>🛠️ Dev</b><button data-d="zu" aria-label="Schließen">✕</button></header><p class="qd-mute">Lädt …</p></div>';
+  requestAnimationFrame(()=>v.classList.add('on'));
+  try{D=await api('dev/stand',{},true);}catch(e){if(e.status===401){LS('quitt-dev',null);tools();v.querySelector('.qd-mute').textContent='Anmeldung abgelaufen. Halte „Quitt“ gedrückt, um dich neu anzumelden.';}else v.querySelector('.qd-mute').textContent='Dienst nicht erreichbar.';return;}
+  zeichne();
+}
+function zeichne(){
+  const v=document.getElementById('qdev');if(!v||!D)return;const N=D.nutzer,ich=id();
+  const ber=b=>(b.includes('k')?'<span class="qdt k">Klaus€</span>':'')+(b.includes('s')?'<span class="qdt s">Sp\\it</span>':'');
+  const nutzer=N.map(n=>`<div class="qdv-n ${sel===n.id?'auf':''}"><button class="qdv-row" data-d="sel" data-id="${h(n.id)}"><span class="qdv-av">${h(n.name[0]||'?')}</span><span class="qdv-t"><b>${h(n.name)}${n.id===ich?' <small>(du)</small>':''}${n.dev?' 🛠️':''}</b><small>${ber(n.b)} ${n.push?'🔔':'🔕'} · ${h(n.geraet||'?')} · ${vor(n.zuletzt)}</small></span></button>
+    ${sel===n.id?`<div class="qdv-more"><p class="qd-mute qd-small">Dabei seit ${am(n.seit)} · ${n.offen}× geöffnet · Version ${h(n.version||'?')}</p><div class="qdv-ren"><input id="qdren" value="${h(n.name)}" maxlength="30" aria-label="Neuer Name"><button data-d="ren" data-id="${h(n.id)}">Umbenennen</button></div><div class="qdv-btns">${n.push?`<button data-d="testp" data-id="${h(n.id)}">🔔 Test an ${h(n.name)}</button>`:''}<button data-d="weg" data-id="${h(n.id)}" class="rot">Entfernen</button></div></div>`:''}</div>`).join('')||'<p class="qd-mute">Noch niemand.</p>';
+  const tests=Object.entries(ARTEN).map(([k,l])=>`<div class="qdv-test"><span>${l}</span><button data-d="test" data-art="${k}" data-an="ich">An mich</button><button data-d="test" data-art="${k}" data-an="alle">An alle</button></div>`).join('');
+  const fb=D.feedback.map(f=>`<div class="qdv-fb ${f.ok?'ok':''}"><div><b>${h(f.name)}</b> <small class="qd-mute">${am(f.zeit)}</small></div><p>${h(f.text)}</p><button data-d="fbok" data-id="${f.id}" data-ok="${f.ok?0:1}">${f.ok?'↺ Wieder offen':'✓ Erledigt'}</button></div>`).join('')||'<p class="qd-mute">Kein Feedback.</p>';
+  const fe=D.fehler.slice(0,30).map(f=>`<details class="qdv-fe"><summary><b>${h(f.name||'?')}</b> · ${am(f.zeit)} · ${h(f.version||'')}</summary><pre>${h(f.text)}</pre></details>`).join('')||'<p class="qd-mute">Keine Fehler. 🎉</p>';
+  const offen=D.feedback.filter(f=>!f.ok).length;
+  v.innerHTML=`<div class="qdv-in"><header><b>🛠️ Dev</b><button data-d="neu" aria-label="Neu laden">↻</button><button data-d="zu" aria-label="Schließen">✕</button></header>
+  <div class="qdv-kpi"><div><b>${N.length}</b><small>Handys</small></div><div><b>${N.filter(n=>n.push).length}</b><small>mit 🔔</small></div><div><b>${N.filter(n=>Date.now()-n.zuletzt<7*864e5).length}</b><small>aktiv 7 Tage</small></div><div><b>${offen}</b><small>Feedback offen</small></div></div>
+  <h3>👥 Nutzer</h3><div class="qdv-box">${nutzer}</div>
+  <h3>🔔 Nachrichten testen</h3><div class="qdv-box">${tests}</div><p class="qd-mute qd-small">„An mich“ geht nur an Handys mit 🔔. Die Beispiele zeigen erfundene Beträge.</p>
+  <h3>💬 Feedback</h3><div class="qdv-box">${fb}</div>
+  <h3>⚠️ Fehler <small class="qd-mute">(${D.fehler.length})</small></h3><div class="qdv-box">${fe}${D.fehler.length?'<button data-d="feleer" class="qdv-wide">Alle löschen</button>':''}</div>
+  <h3>🩺 Datencheck</h3><div class="qdv-box">${check()}</div>
+  <h3>📊 Statistik</h3><div class="qdv-box">${statistik()}</div>
+  <h3>💾 Sicherung</h3><div class="qdv-box"><p class="qd-mute qd-small">Alle Daten von Klaus€ und Sp\\it, die auf diesem Handy geladen sind, als Datei.</p><button data-d="backup" class="qdv-wide">Sicherung herunterladen</button></div>
+  <p class="qd-mute qd-small" style="text-align:center;margin:26px 0 10px">${h(typeof QVER!=='undefined'?QVER:'')} · Dev-Zugang nur auf diesem Handy · <button data-d="abmelden" class="qdv-link">Abmelden</button></p></div>`;
+}
+function check(){
+  const z=[],ok=(g,t)=>z.push(`<div class="qdv-c ${g?'g':'b'}">${g?'✅':'⚠️'} ${t}</div>`);
+  try{const sp=typeof SPDATA!=='undefined'&&SPDATA&&SPDATA.entries;
+    if(sp&&sp.length){const b=balances(),s=Object.values(b).reduce((q,x)=>q+x,0);ok(Math.abs(s)<=1,`Sp\\it-Salden ergeben zusammen ${euro(s)}`);
+      const ids=sp.map(e=>e.id),dup=ids.filter((x,i)=>ids.indexOf(x)!==i);ok(!dup.length,dup.length?`${dup.length} doppelte Buchungen`:'Keine doppelten Buchungen');
+      const krumm=sp.filter(e=>Math.abs(Object.values(e.shares||{}).reduce((q,x)=>q+x,0)-e.amount)>1);ok(!krumm.length,krumm.length?`${krumm.length} Buchungen, deren Anteile nicht zum Betrag passen: ${krumm.slice(0,3).map(e=>h(e.title)).join(', ')}`:'Alle Anteile passen zu den Beträgen');
+    }else z.push('<div class="qdv-c">Sp\\it ist auf diesem Handy nicht geladen.</div>');
+    const ev=typeof S!=='undefined'&&S.evenings||[];
+    if(ev.length){const krumm=ev.filter(e=>Math.abs(e.people.reduce((q,p)=>q+(p.share||0),0)-e.total)>1);ok(!krumm.length,krumm.length?`${krumm.length} Klause-Abende, deren Anteile nicht zur Summe passen`:'Alle Klause-Abende gehen auf');
+      if(sp){const fehlt=ev.filter(e=>{try{return splidText(e).length&&!spitDone(e);}catch(x){return false;}});ok(!fehlt.length,fehlt.length?`${fehlt.length} Klause-Abende noch nicht in Sp\\it: ${fehlt.slice(-4).map(e=>dateShort(e.date)).join(', ')}`:'Alle Klause-Abende sind in Sp\\it');}
+    }
+  }catch(e){z.push('<div class="qdv-c b">Check fehlgeschlagen: '+h(e.message)+'</div>');}
+  return z.join('');
+}
+function statistik(){
+  const r=[];const zeile=(a,b)=>r.push(`<div class="qdv-s"><span>${a}</span><b>${b}</b></div>`);
+  try{const ev=typeof S!=='undefined'&&S.evenings||[];if(ev.length){zeile('Klause-Abende',ev.length);zeile('Klause gesamt',euro(ev.reduce((q,e)=>q+(e.total||0),0)));zeile('Ø pro Abend',euro(ev.reduce((q,e)=>q+(e.total||0),0)/ev.length));
+      const c={};ev.forEach(e=>e.people.forEach(p=>c[p.name]=(c[p.name]||0)+1));const t=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(t)zeile('Am öftesten in der Klause',`${h(t[0])} (${t[1]}×)`);}
+    const sp=typeof SPDATA!=='undefined'&&SPDATA&&SPDATA.entries||[];if(sp.length){const a=sp.filter(e=>e.type==='a');zeile('Sp\\it-Ausgaben',a.length);zeile('Sp\\it gesamt',euro(a.reduce((q,e)=>q+e.amount,0)));zeile('Überweisungen',sp.length-a.length);}
+  }catch(e){}
+  const top=(D&&D.nutzer||[]).slice().sort((a,b)=>b.offen-a.offen).slice(0,5);
+  if(top.length)r.push('<p class="qd-mute qd-small" style="margin:12px 0 4px">Am meisten geöffnet</p>'+top.map((n,i)=>`<div class="qdv-s"><span>${i+1}. ${h(n.name)}</span><b>${n.offen}×</b></div>`).join(''));
+  return r.join('')||'<p class="qd-mute">Noch keine Daten.</p>';
+}
+function sicherung(){
+  const d={erstellt:new Date().toISOString(),version:typeof QVER!=='undefined'?QVER:'',klause:typeof S!=='undefined'?{meta:S.meta,evenings:S.evenings}:null,spit:typeof SPDATA!=='undefined'?{members:SPDATA.members,former:SPDATA.former,entries:SPDATA.entries}:null};
+  const name='Quitt-Sicherung-'+new Date().toISOString().slice(0,10)+'.json',blob=new Blob([JSON.stringify(d,null,1)],{type:'application/json'});
+  const f=new File([blob],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:name}).catch(()=>{});
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
+}
+const toast=t=>{const x=el(`<div class="qd-toast">${h(t)}</div>`);document.body.appendChild(x);setTimeout(()=>x.classList.add('on'),10);setTimeout(()=>{x.classList.remove('on');setTimeout(()=>x.remove(),300);},2200);};
+async function devKlick(e){
+  const b=e.target.closest('[data-d]');if(!b)return;const a=b.dataset.d,v=document.getElementById('qdev');
+  if(a==='zu'){v.classList.remove('on');return;}
+  if(a==='neu'){devScreen();return;}
+  if(a==='sel'){sel=sel===b.dataset.id?null:b.dataset.id;zeichne();return;}
+  if(a==='backup'){sicherung();return;}
+  if(a==='abmelden'){LS('quitt-dev',null);v.classList.remove('on');tools();return;}
+  if(a==='weg'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich entfernen?';return;}
+  b.disabled=true;
+  try{
+    if(a==='test'||a==='testp'){const j=await api('dev/test',{art:a==='testp'?'test':b.dataset.art,an:a==='testp'?b.dataset.id:b.dataset.an==='ich'?id():'alle'},true);toast(`Gesendet an ${j.an} ${j.an===1?'Handy':'Handys'} ✅`);}
+    if(a==='ren'){const n=document.getElementById('qdren').value;const j=await api('dev/name',{id:b.dataset.id,name:n},true);if(b.dataset.id===id())LS('quitt-name',j.name);D.nutzer.find(x=>x.id===b.dataset.id).name=j.name;zeichne();toast('Umbenannt in '+j.name);}
+    if(a==='weg'){await api('dev/entfernen',{id:b.dataset.id},true);D.nutzer=D.nutzer.filter(x=>x.id!==b.dataset.id);sel=null;zeichne();}
+    if(a==='fbok'){await api('dev/feedback',{id:+b.dataset.id,ok:b.dataset.ok==='1'},true);D.feedback.find(x=>x.id===+b.dataset.id).ok=b.dataset.ok==='1';zeichne();}
+    if(a==='feleer'){await api('dev/fehlerleeren',{},true);D.fehler=[];zeichne();}
+  }catch(x){toast(x.status===410?'Kein Handy mit 🔔 gefunden':'Hat nicht geklappt: '+x.message);}
+  b.disabled=false;
+}
+
+/* ---------- Aus einer Benachrichtigung zur richtigen Stelle ---------- */
+function ziel(z){
+  if(!z||typeof z!=='object')return;
+  if(z.dev){if(devTok())devScreen();return;}
+  if(z.b!=='k'&&z.b!=='s')return;
+  Q.go(z.b,()=>{
+    if(z.b==='k'){tab='history';const e=z.id&&S.evenings.find(x=>x.id===z.id);if(e){openEv=e.id;openMonth=e.date.slice(0,7);}render();moveBar();}
+    else{sp.tab='s-list';render();if(z.id&&SPDATA.entries.some(x=>x.id===z.id))setTimeout(()=>peek(z.id),350);}
+  });
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.ziel)Q.ready(()=>ziel(e.data.ziel));});
+
+/* Start: nach dem Intro Name abfragen, dann melden und ggf. zur Stelle aus der Benachrichtigung */
+function start(){
+  let z=null;try{const p=new URLSearchParams(location.search).get('ziel');if(p){z=JSON.parse(p);history.replaceState(null,'',location.pathname);}}catch(e){}
+  geheim();
+  Q.ready(()=>frageName(()=>{hallo();when().then(tools);if(z)ziel(z);}));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&name())hallo();});
+}
+return {start,melden,name,id};
+})();
+QD.start();
+
 </script>
 
 </body>
