@@ -676,13 +676,14 @@ body{position:relative!important;inset:auto!important;margin:0;height:100vh;heig
 .qd-badge .qd-ic{width:24px;height:24px;stroke-width:1.8}
 
 /* Dev Screen: Kacheln wie bei CineView */
-#qdev{position:absolute;inset:0;z-index:110;background:var(--qbg);background-image:radial-gradient(120% 50% at 100% 0%,rgba(197,3,55,.22),transparent 60%);background-attachment:local;color:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;transform:translateY(100%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+#qdev{position:absolute;inset:0;z-index:110;background:var(--qbg);background-image:radial-gradient(120% 50% at 100% 0%,rgba(197,3,55,.22),transparent 60%);color:#fff;overflow-y:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch;transform:translateY(100%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 #qdev.on{transform:none}
 .qdv-in{max-width:480px;margin:0 auto;padding:0 16px calc(32px + env(safe-area-inset-bottom,0px))}
-#qdev header{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 0 16px;background:linear-gradient(var(--qbg) 70%,transparent)}
+#qdev header{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 0 16px;background:transparent;margin:0 -16px;padding-left:16px;padding-right:16px}
+#qdev header::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(8,8,12,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
 #qdev header h1{flex:1;font-size:28px;line-height:1.1;font-weight:600;margin:0}
 #qdev header button{width:38px;height:38px;padding:0;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;flex:none}
-.qdv-page{animation:qdvin .3s cubic-bezier(.2,.8,.2,1)}@keyframes qdvin{from{opacity:0;transform:translateX(16px)}}
+.qdv-page.neu{animation:qdvin .3s cubic-bezier(.2,.8,.2,1)}@keyframes qdvin{from{opacity:0;transform:translateX(16px)}}
 .qdv-hero{position:relative;overflow:hidden;padding:22px 22px 20px;border-radius:28px;background:linear-gradient(135deg,#C50337 0%,#6e0a26 50%,#24101a 100%);box-shadow:0 14px 40px rgba(197,3,55,.25)}
 .qdv-hero::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 80% at 0% 0%,rgba(255,109,41,.35),transparent 60%);pointer-events:none}
 .qdv-hero>*{position:relative;z-index:1}
@@ -715,6 +716,8 @@ body{position:relative!important;inset:auto!important;margin:0;height:100vh;heig
 .qdv-noti>div{min-width:0;flex:1}
 .qdv-nt{display:flex;justify-content:space-between;gap:8px}.qdv-nt b{font-size:15px;font-weight:600}.qdv-nt span{color:var(--qmute);font-size:13px;flex:none}
 .qdv-noti p{margin:3px 0 0;font-size:15px;line-height:1.35;color:#eee}
+.qdv-lock .qdv-noti p{min-height:5.4em}
+.qdv-when{min-height:3.1em;line-height:1.4;align-items:flex-start}
 .qdv-when{display:flex;justify-content:space-between;gap:12px;margin:18px 2px 14px;font-size:15px}.qdv-when span{color:var(--qmute)}.qdv-when b{font-weight:600;text-align:right}
 .qdv-send{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:0}.qdv-send .qd-ic{width:20px;height:20px}
 .qdv-card{margin-top:20px;padding:18px;border-radius:24px;background:color-mix(in srgb,#FFFFFF 6%,#0c0b10);border:1px solid rgba(255,255,255,.06)}
@@ -747,6 +750,7 @@ body{position:relative!important;inset:auto!important;margin:0;height:100vh;heig
 .qdv-fe pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--qmute);background:var(--qbg);border-radius:12px;padding:10px 12px;margin:8px 0 0}
 .qdv-empty{padding:16px;color:var(--qmute);line-height:1.4}
 .qdv-c{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;font-size:15px;line-height:1.4}
+.qdv-ct{flex:1;min-width:0}.qdv-ct .qdv-btns{margin-top:10px}.qdv-sub{font-size:16px!important;margin:24px 2px 10px!important}
 .qdv-ci{margin-top:1px}.qdv-ci.g{color:#4ADE80}.qdv-ci.y{color:#FBBF24}
 .qdv-stat{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;font-size:15px}.qdv-stat span{color:var(--qmute)}.qdv-stat b{font-weight:600;font-variant-numeric:tabular-nums}
 .qdv-wide{display:block;width:100%;margin-top:12px}
@@ -1300,7 +1304,9 @@ function spitFly(){
   if(tg)tg.animate([{transform:'scale(1)'},{transform:'scale(1.12)',offset:.4},{transform:'scale(1)'}],{duration:450,delay:1850,easing:'ease-out'});
   f.finished.then(()=>o.remove(),()=>o.remove());
 }
-const spitDone=r=>{const l=splidText(r);return l.length>0&&l.every(x=>SPDATA.entries.some(e=>e.id===x.id));};
+/* spit am Abend: 'manuell' = von Hand in Sp\it eingetragen, 'privat' = privat geklärt (aus dem Dev Screen) */
+const spitMark=r=>{const e=S.evenings.find(x=>x.id===r.id)||r;return e.spit||'';};
+const spitDone=r=>{if(spitMark(r))return true;const l=splidText(r);return l.length>0&&l.every(x=>SPDATA.entries.some(e=>e.id===x.id));};
 function renderSheet(first){
   let el=$('#sheet'); if(!sheet){el&&el.remove();return;}
   if(!el){el=document.createElement('div');el.id='sheet';$('#app').appendChild(el);first=true;}
@@ -1310,7 +1316,7 @@ function renderSheet(first){
     h='<h1>In Sp\\it eintragen</h1>';
     if(r.people.filter(p=>p.splid).length<2) h+='<div class="note">An diesem Abend sind weniger als zwei Personen aus der Sp\\it-Gruppe markiert. Markieren kannst du sie unter „Namen und Sp\\it-Gruppe verwalten“.</div>';
     else if(!list.length) h+='<p>Zwischen den Mitgliedern eurer Sp\\it-Gruppe ist nichts offen.</p>';
-    else h+=(spitDone(r)?'':'<p class="mute">Das wird in Sp\\it eingetragen:</p>')+'<div class="stack">'+list.map(x=>`<div class="card"><div class="row"><span class="mute">Titel</span><b>${x.title}</b></div><div class="row"><span class="mute">Bezahlt von</span><b>${esc(x.payer)}</b></div><div class="row"><span class="mute">Für</span><b>nur ${esc(x.for)}</b></div><div class="row"><span class="mute">Betrag</span><b class="amount num acc">${eur(x.amount)}</b></div></div>`).join('')+'</div>'+(spitDone(r)?'<button class="btn wide done" style="margin-top:12px" disabled>✓ In Sp\\it eingetragen</button>':'<button class="btn wide" style="margin-top:12px" data-a="spitadd">In Sp\\it eintragen</button>')+'<button class="btn ghost wide" style="margin-top:8px" data-a="copy">Text kopieren</button><div id="copyout" class="mute" style="white-space:pre-wrap;user-select:text;margin-top:8px"></div>';
+    else h+=(spitDone(r)?'':'<p class="mute">Das wird in Sp\\it eingetragen:</p>')+'<div class="stack">'+list.map(x=>`<div class="card"><div class="row"><span class="mute">Titel</span><b>${x.title}</b></div><div class="row"><span class="mute">Bezahlt von</span><b>${esc(x.payer)}</b></div><div class="row"><span class="mute">Für</span><b>nur ${esc(x.for)}</b></div><div class="row"><span class="mute">Betrag</span><b class="amount num acc">${eur(x.amount)}</b></div></div>`).join('')+'</div>'+(spitDone(r)?`<button class="btn wide done" style="margin-top:12px" disabled>${spitMark(r)==='privat'?'✓ Privat geklärt':'✓ In Sp\\it eingetragen'}</button>`:'<button class="btn wide" style="margin-top:12px" data-a="spitadd">In Sp\\it eintragen</button>')+'<button class="btn ghost wide" style="margin-top:8px" data-a="copy">Text kopieren</button><div id="copyout" class="mute" style="white-space:pre-wrap;user-select:text;margin-top:8px"></div>';
     if(others.length) h+='<h2>Direkt begleichen</h2><div class="stack">'+others.map(t=>`<div class="card row"><span class="grow">${esc(r.people[t.from].name)} an ${esc(r.people[t.to].name)}</span><b class="num">${eur(t.amount)}</b></div>`).join('')+'</div>';
   }else{
     h=`<h1>Namen</h1><p class="mute">Markier die Mitglieder eurer Sp\\it-Gruppe (${S.meta.people.filter(p=>p.splid).length} markiert).</p><div class="stack">`+sortedPeople().map(p=>`<div class="card row" data-row="${p.id}"><b class="grow">${esc(p.name)}</b><button class="chip" data-a="splidflag" data-id="${p.id}" aria-pressed="${!!p.splid}">Sp\\it</button>${p.stamm?'<span class="tag">Stamm</span>':`<button class="link" data-a="delperson" data-id="${p.id}">${armed==='p'+p.id?'Sicher?':'Löschen'}</button>`}</div>`).join('')+'</div>';
@@ -2371,7 +2377,7 @@ function spStart(){SPS.started=true;if(SPS.code)spConnect(SPS.code);addEventList
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 syncDate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDate();});setInterval(syncDate,60000);
 render();moveBar(true);try{start();}catch(e){console.error(e);}
-const QVER='quitt-v26';
+const QVER='quitt-v27';
 /* ---------- Quitt: Intro, Startmenü, Wechsel zwischen Klaus€ und Sp\it ---------- */
 const Q=(()=>{
 const g=id=>document.getElementById(id),qR=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -2677,30 +2683,36 @@ Object.assign(IC,{
   phone:'<path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2"/>',
   ok:'<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4L12 14l-3-3"/>',
 });
-let D=null,sel=null,seite='start',art='k-neu';
+let D=null,sel=null,seite='start',art='k-neu',zuletzt='';
 async function devScreen(){
   let v=document.getElementById('qdev');
   if(!v){v=el('<div id="qdev" role="dialog" aria-label="Dev Screen"></div>');document.body.appendChild(v);v.addEventListener('click',devKlick);v.addEventListener('pointerdown',halten);}
-  seite='start';v.innerHTML=`<div class="qdv-in"><header><button data-d="zu" aria-label="Schließen">${ic('back')}</button><h1>Dev Screen</h1></header><p class="qd-mute">Lädt …</p></div>`;
+  seite='start';zuletzt='';v.innerHTML=`<div class="qdv-in"><header><button data-d="zu" aria-label="Schließen">${ic('back')}</button><h1>Dev Screen</h1></header><p class="qd-mute">Lädt …</p></div>`;
   requestAnimationFrame(()=>v.classList.add('on'));
   try{D=await api('dev/stand',{id:id()},true);}catch(e){if(e.status===401){LS('quitt-dev',null);tools();v.querySelector('.qd-mute').textContent='Die Anmeldung ist abgelaufen. Halte „Quitt“ gedrückt, um dich neu anzumelden.';}else v.querySelector('.qd-mute').textContent='Der Dienst ist gerade nicht erreichbar.';return;}
   zeichne();
 }
 const leer=t=>`<div class="qdv-empty">${t}</div>`;
-const prüfungen=()=>{const z=[];const ok=(g,t)=>z.push([g,t]);
+/* Datencheck: jeder Hinweis hat einen Schlüssel. Abende lassen sich direkt erledigen (wird synchronisiert),
+   alle anderen Hinweise kann man auf diesem Handy ausblenden. */
+const aus_=()=>{try{return JSON.parse(LS('quitt-dev-aus')||'[]');}catch(e){return [];}};
+const prüfungen=(alle)=>{const z=[];const ok=(g,t,key,act)=>z.push({g,t,key,act});
   try{const sp=typeof SPDATA!=='undefined'&&SPDATA&&SPDATA.entries;
-    if(sp&&sp.length){const b=balances(),s=Object.values(b).reduce((q,x)=>q+x,0);ok(Math.abs(s)<=1,`Sp\\it-Salden ergeben zusammen ${euro(s)}`);
-      const ids=sp.map(e=>e.id),dup=ids.filter((x,i)=>ids.indexOf(x)!==i);ok(!dup.length,dup.length?`${dup.length} doppelte Buchungen`:'Keine doppelten Buchungen');
-      const krumm=sp.filter(e=>Math.abs(Object.values(e.shares||{}).reduce((q,x)=>q+x,0)-e.amount)>1);ok(!krumm.length,krumm.length?`${krumm.length} Buchungen, deren Anteile nicht zum Betrag passen: ${krumm.slice(0,3).map(e=>h(e.title)).join(', ')}`:'Alle Anteile passen zu den Beträgen');}
+    if(sp&&sp.length){const b=balances(),s=Object.values(b).reduce((q,x)=>q+x,0);ok(Math.abs(s)<=1,`Sp\\it-Salden ergeben zusammen ${euro(s)}`,'saldo:'+s);
+      const ids=sp.map(e=>e.id),dup=[...new Set(ids.filter((x,i)=>ids.indexOf(x)!==i))];ok(!dup.length,dup.length?`${dup.length} doppelte Buchungen`:'Keine doppelten Buchungen','dup:'+dup.join(','));
+      const krumm=sp.filter(e=>Math.abs(Object.values(e.shares||{}).reduce((q,x)=>q+x,0)-e.amount)>1);ok(!krumm.length,krumm.length?`${krumm.length} Buchungen, deren Anteile nicht zum Betrag passen: ${krumm.slice(0,3).map(e=>h(e.title)).join(', ')}`:'Alle Anteile passen zu den Beträgen','anteil:'+krumm.map(e=>e.id).join(','));}
     const ev=typeof S!=='undefined'&&S.evenings||[];
-    if(ev.length){const krumm=ev.filter(e=>Math.abs(e.people.reduce((q,p)=>q+(p.share||0),0)-e.total)>1);ok(!krumm.length,krumm.length?`${krumm.length} Klause-Abende, deren Anteile nicht zur Summe passen`:'Alle Klause-Abende gehen auf');
-      if(sp){const fehlt=ev.filter(e=>{try{return splidText(e).length&&!spitDone(e);}catch(x){return false;}});ok(!fehlt.length,fehlt.length?`${fehlt.length} Klause-Abende noch nicht in Sp\\it: ${fehlt.slice(-4).map(e=>dateShort(e.date)).join(', ')}`:'Alle Klause-Abende sind in Sp\\it');}}
-  }catch(e){ok(false,'Check fehlgeschlagen: '+h(e.message));}
-  return z;};
+    if(ev.length){const krumm=ev.filter(e=>Math.abs(e.people.reduce((q,p)=>q+(p.share||0),0)-e.total)>1);ok(!krumm.length,krumm.length?`${krumm.length} Klause-Abende, deren Anteile nicht zur Summe passen`:'Alle Klause-Abende gehen auf','abend:'+krumm.map(e=>e.id).join(','));
+      if(sp){const fehlt=ev.filter(e=>{try{return splidText(e).length&&!spitDone(e);}catch(x){return false;}}).sort((a,b)=>b.date.localeCompare(a.date));
+        if(!fehlt.length)ok(true,'Alle Klause-Abende sind in Sp\\it','sp-alle');
+        fehlt.forEach(e=>ok(false,`Klause-Abend vom ${dateShort(e.date)} ist noch nicht in Sp\\it`,'ev:'+e.id,'ev'));}}
+  }catch(e){ok(false,'Check fehlgeschlagen: '+h(e.message),'fehler');}
+  const weg=aus_();return alle?z:z.filter(x=>x.g||x.act==='ev'||!weg.includes(x.key));};
+const markiert=()=>(typeof S!=='undefined'&&S.evenings||[]).filter(e=>e.spit).sort((a,b)=>b.date.localeCompare(a.date));
 function kachel(d,ikon,titel,text,cls=''){return `<button class="qdv-tile ${cls}" data-d="${d}">${ic(ikon)}<b>${titel}</b><span>${text}</span></button>`;}
 function zeichne(){
   const v=document.getElementById('qdev');if(!v||!D)return;const N=D.nutzer;
-  const offen=D.feedback.filter(f=>!f.ok).length,pr=prüfungen(),warn=pr.filter(x=>!x[0]).length;
+  const offen=D.feedback.filter(f=>!f.ok).length,pr=prüfungen(),warn=pr.filter(x=>!x.g).length;
   const ev=typeof S!=='undefined'&&S.evenings||[],sp=typeof SPDATA!=='undefined'&&SPDATA&&SPDATA.entries||[];
   let inhalt='';
   if(seite==='start'){
@@ -2737,10 +2749,17 @@ function zeichne(){
   }
   if(seite==='feedback')inhalt=`<div class="qdv-list">${D.feedback.map(f=>`<div class="qdv-fb ${f.ok?'ok':''}"><div class="qdv-top"><b>${h(f.name)}</b><span class="qdv-meta">${am(f.zeit)}</span></div><p>${h(f.text)}</p><button class="qdv-pill" data-d="fbok" data-id="${f.id}" data-ok="${f.ok?0:1}">${f.ok?'Wieder öffnen':'Erledigt'}</button></div>`).join('')||leer('Noch kein Feedback')}</div>`;
   if(seite==='fehler')inhalt=`<div class="qdv-list">${D.fehler.slice(0,50).map(f=>`<details class="qdv-fe"><summary><b>${h(f.name||'Unbekannt')}</b> <span class="qdv-meta">· ${am(f.zeit)} · ${h(f.version||'')}</span></summary><pre>${h(f.text)}</pre></details>`).join('')||leer('Keine Fehler gemeldet')}</div>${D.fehler.length?'<button class="qdv-pill qdv-wide" data-d="feleer">Alle löschen</button>':''}`;
-  if(seite==='check')inhalt=`<div class="qdv-list">${pr.map(([g,t])=>`<div class="qdv-c">${ic(g?'ok':'alert','qdv-ci'+(g?' g':' y'))}<span>${t}</span></div>`).join('')||leer('Klaus€ und Sp\\it sind auf diesem Handy noch nicht geladen. Öffne beide einmal, dann kann ich prüfen.')}</div>`;
+  if(seite==='check'){
+    const zeile=x=>`<div class="qdv-c">${ic(x.g?'ok':'alert','qdv-ci'+(x.g?' g':' y'))}<div class="qdv-ct"><span>${x.t}</span>${x.g?'':x.act==='ev'?`<div class="qdv-btns"><button class="qdv-pill" data-d="evok" data-id="${h(x.key.slice(3))}" data-k="manuell">Schon in Sp\\it</button><button class="qdv-pill" data-d="evok" data-id="${h(x.key.slice(3))}" data-k="privat">Privat geklärt</button></div>`:`<div class="qdv-btns"><button class="qdv-pill" data-d="ausbl" data-k="${h(x.key)}">Ausblenden</button></div>`}</div></div>`;
+    const m=markiert(),weg=aus_().length;
+    inhalt=`<div class="qdv-list">${pr.map(zeile).join('')||leer('Klaus€ und Sp\\it sind auf diesem Handy noch nicht geladen. Öffne beide einmal, dann kann ich prüfen.')}</div>
+    ${m.length?`<h2 class="qdv-sub">Als erledigt markiert</h2><div class="qdv-list">${m.map(e=>`<div class="qdv-c">${ic('ok','qdv-ci g')}<div class="qdv-ct"><span>Klause-Abend vom ${dateShort(e.date)} · ${e.spit==='privat'?'privat geklärt':'von Hand in Sp\\it'}</span><div class="qdv-btns"><button class="qdv-pill" data-d="evok" data-id="${h(e.id)}" data-k="">Zurücksetzen</button></div></div></div>`).join('')}</div>`:''}
+    ${weg?`<button class="qdv-pill qdv-wide" data-d="einbl">${weg===1?'1 ausgeblendeten Hinweis':weg+' ausgeblendete Hinweise'} wieder zeigen</button>`:''}
+    <p class="qd-mute qd-small" style="margin:12px 4px 0">„Schon in Sp\\it“ und „Privat geklärt“ gelten für alle Handys. Der Abend zeigt in Klaus€ dann keinen Knopf mehr zum Eintragen.</p>`;
+  }
   if(seite==='statistik')inhalt=`<div class="qdv-list">${statistik()}</div>`;
   const titel={start:'Dev Screen',nachrichten:'Nachrichten',personen:'Personen',feedback:'Feedback',fehler:'Fehler',check:'Datencheck',statistik:'Statistik'}[seite];
-  v.innerHTML=`<div class="qdv-in"><header><button data-d="${seite==='start'?'zu':'start'}" aria-label="${seite==='start'?'Schließen':'Zurück'}">${ic('back')}</button><h1>${titel}</h1>${seite==='start'?`<button data-d="neu" aria-label="Neu laden">${ic('reload')}</button>`:''}</header><div class="qdv-page">${inhalt}</div></div>`;
+  v.innerHTML=`<div class="qdv-in"><header><button data-d="${seite==='start'?'zu':'start'}" aria-label="${seite==='start'?'Schließen':'Zurück'}">${ic('back')}</button><h1>${titel}</h1>${seite==='start'?`<button data-d="neu" aria-label="Neu laden">${ic('reload')}</button>`:''}</header><div class="qdv-page${zuletzt!==seite?' neu':''}">${inhalt}</div></div>`;zuletzt=seite;
 }
 function statistik(){
   const r=[];const zeile=(a,b)=>r.push(`<div class="qdv-stat"><span>${a}</span><b>${b}</b></div>`);
@@ -2773,7 +2792,14 @@ async function devKlick(e){
   const b=e.target.closest('[data-d]');if(!b)return;const a=b.dataset.d,v=document.getElementById('qdev');
   if(a==='zu'){v.classList.remove('on');return;}
   if(['nachrichten','personen','feedback','fehler','check','statistik','start'].includes(a)){seite=a;sel=null;zeichne();v.scrollTop=0;return;}
-  if(a==='art'){const x=document.querySelector('.qdv-chips').scrollLeft;art=b.dataset.art;zeichne();const c=document.querySelector('.qdv-chips');c.scrollLeft=x;const on=c.querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});return;}
+  if(a==='evok'){const e=S.evenings.find(x=>x.id===b.dataset.id);if(e){if(b.dataset.k)e.spit=b.dataset.k;else delete e.spit;e.synced=false;local();flush();toast(b.dataset.k==='privat'?'Als privat geklärt markiert':b.dataset.k?'Als eingetragen markiert':'Zurückgesetzt');}zeichne();return;}
+  if(a==='ausbl'){const l=aus_();l.push(b.dataset.k);LS('quitt-dev-aus',JSON.stringify(l));zeichne();return;}
+  if(a==='einbl'){LS('quitt-dev-aus',null);zeichne();return;}
+  if(a==='art'){art=b.dataset.art;const m=D.vorschau&&D.vorschau[art]||{t:'',x:''};
+    v.querySelectorAll('.qdv-chips button').forEach(x=>x.classList.toggle('on',x===b));
+    const n=v.querySelector('.qdv-lock .qdv-noti');n.querySelector('b').textContent=m.t;n.querySelector('p').textContent=m.x;
+    v.querySelector('.qdv-when b').textContent=ARTEN[art][1];v.querySelector('.qdv-send').dataset.art=art;
+    const c=b.parentElement,z=b.offsetLeft-(c.clientWidth-b.offsetWidth)/2;c.scrollTo({left:Math.max(0,z),behavior:'smooth'});return;}
   if(a==='neu'){devScreen();return;}
   if(a==='sel'){sel=sel===b.dataset.id?null:b.dataset.id;zeichne();return;}
   if(a==='backup'){sicherung();return;}
