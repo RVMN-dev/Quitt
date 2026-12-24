@@ -640,7 +640,7 @@ body{position:relative!important;inset:auto!important;margin:0;height:100vh;heig
 .qd-wrap.on{pointer-events:auto}
 .qd-scrim{position:absolute;inset:0;background:color-mix(in srgb,#08080c 75%,transparent);opacity:0;transition:opacity .2s ease-out}
 .qd-wrap.on .qd-scrim{opacity:1}
-.qd-card{position:relative;width:100%;max-width:480px;box-sizing:border-box;max-height:88%;overflow-y:auto;padding:12px 20px calc(24px + env(safe-area-inset-bottom,0px));border-radius:28px 28px 0 0;background:var(--qbg);border:1px solid var(--qline);border-bottom:0;color:#fff;transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.qd-card{background-image:radial-gradient(120% 60% at 0% 0%,rgba(197,3,55,.28),transparent 60%),radial-gradient(80% 40% at 100% 0%,rgba(255,109,41,.14),transparent 70%)!important;position:relative;width:100%;max-width:480px;box-sizing:border-box;max-height:88%;overflow-y:auto;padding:12px 20px calc(24px + env(safe-area-inset-bottom,0px));border-radius:28px 28px 0 0;background:var(--qbg);border:1px solid var(--qline);border-bottom:0;color:#fff;transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .qd-wrap.on .qd-card{transform:none}
 .qd-grab{width:42px;height:5px;border-radius:3px;background:rgba(255,255,255,.3);margin:0 auto 16px}
 .qd-card h2{font-size:24px;line-height:1.15;font-weight:600;margin:0 0 8px;text-wrap:balance}
@@ -653,8 +653,8 @@ body{position:relative!important;inset:auto!important;margin:0;height:100vh;heig
 .qd-prev{min-height:20px;font-size:13px;color:var(--qmute);margin:8px 2px 0}
 .qd-chips{display:flex;flex-wrap:wrap;gap:8px}
 .qd-chips button{border-radius:99px;padding:10px 16px;background:var(--qcard);border:1px solid var(--qline);color:#fff;font:inherit;font-size:15px;transition:background-color .2s,color .2s,border-color .2s}
-.qd-chips button.on{background:var(--qink);border-color:var(--qink);color:var(--qbg);font-weight:600}
-.qd-btn{display:block;width:100%;margin-top:24px;padding:14px 22px;border-radius:99px;border:0;font:inherit;font-weight:600;font-size:16px;color:var(--qbg);background:var(--qink);transition:opacity .2s,transform .15s}
+.qd-chips button.on{background:linear-gradient(135deg,#FF6D29,#C50337);border-color:transparent;color:#fff;font-weight:600}
+.qd-btn{display:block;width:100%;margin-top:24px;padding:14px 22px;border-radius:99px;border:0;font:inherit;font-weight:600;font-size:16px;color:#fff;background:linear-gradient(135deg,#FF6D29,#C50337);box-shadow:0 8px 24px rgba(197,3,55,.35);transition:opacity .2s,transform .15s}
 .qd-btn:active{transform:scale(.98)}.qd-btn:disabled{opacity:.35}
 .qd-link{display:block;margin:12px auto 0;color:var(--qmute);font:inherit;font-size:14px;padding:6px 2px;background:none;border:0;text-decoration:underline;text-underline-offset:3px}
 .qd-err{color:#E5484D;min-height:20px;margin:8px 2px 0;font-size:14px}
@@ -672,55 +672,84 @@ body{position:relative!important;inset:auto!important;margin:0;height:100vh;heig
 .qd-toast{position:absolute;left:50%;bottom:calc(32px + env(safe-area-inset-bottom,0px));z-index:200;transform:translate(-50%,8px);opacity:0;padding:12px 18px;border-radius:99px;background:var(--qcard);border:1px solid var(--qline);color:#fff;font-size:14px;transition:opacity .25s,transform .25s;white-space:nowrap}
 .qd-toast.on{opacity:1;transform:translate(-50%,0)}
 
-/* Dev Screen */
-#qdev{position:absolute;inset:0;z-index:110;background:var(--qbg);color:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;transform:translateY(100%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.qd-badge{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;margin-bottom:14px;color:#fff;background:linear-gradient(135deg,#FF6D29,#C50337);box-shadow:0 8px 22px rgba(197,3,55,.35)}
+.qd-badge .qd-ic{width:24px;height:24px;stroke-width:1.8}
+
+/* Dev Screen: Kacheln wie bei CineView */
+#qdev{position:absolute;inset:0;z-index:110;background:var(--qbg);background-image:radial-gradient(120% 50% at 100% 0%,rgba(197,3,55,.22),transparent 60%);background-attachment:local;color:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;transform:translateY(100%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 #qdev.on{transform:none}
 .qdv-in{max-width:480px;margin:0 auto;padding:0 16px calc(32px + env(safe-area-inset-bottom,0px))}
-#qdev header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top,0px)) 0 12px;background:var(--qbg)}
-#qdev header .qdv-logo{width:24px;height:24px}
-#qdev header h1{flex:1;font-size:30px;line-height:1.1;font-weight:600;margin:0}
-#qdev header button{width:38px;height:38px;padding:0;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.8);display:grid;place-items:center}
-#qdev h2{font-size:18px;font-weight:600;margin:28px 0 12px}
-#qdev h2 small{font-weight:400;color:var(--qmute);font-size:14px;margin-left:4px}
-.qdv-list{background:var(--qcard);border:1px solid var(--qline);border-radius:22px;overflow:hidden}
+#qdev header{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 0 16px;background:linear-gradient(var(--qbg) 70%,transparent)}
+#qdev header h1{flex:1;font-size:28px;line-height:1.1;font-weight:600;margin:0}
+#qdev header button{width:38px;height:38px;padding:0;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;flex:none}
+.qdv-page{animation:qdvin .3s cubic-bezier(.2,.8,.2,1)}@keyframes qdvin{from{opacity:0;transform:translateX(16px)}}
+.qdv-hero{position:relative;overflow:hidden;padding:22px 22px 20px;border-radius:28px;background:linear-gradient(135deg,#C50337 0%,#6e0a26 50%,#24101a 100%);box-shadow:0 14px 40px rgba(197,3,55,.25)}
+.qdv-hero::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 80% at 0% 0%,rgba(255,109,41,.35),transparent 60%);pointer-events:none}
+.qdv-hero>*{position:relative;z-index:1}
+.qdv-hero .qdv-logo{width:34px;height:34px;display:block;margin-bottom:14px}
+.qdv-hero .qdv-logo path{stroke:#fff}
+.qdv-hero>b{display:block;font-size:30px;font-weight:600;line-height:1.1}
+.qdv-hero>span{display:block;color:rgba(255,255,255,.75);margin:6px 0 16px}
+.qdv-hstat{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:15px;color:rgba(255,255,255,.85)}
+.qdv-hstat b{color:#fff;font-size:20px;font-weight:600;margin-right:4px;font-variant-numeric:tabular-nums}
+.qdv-hstat i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:2px}.qdv-hstat i.g{background:#4ADE80}.qdv-hstat i.y{background:#FBBF24}
+.qdv-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.qdv-tile{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:150px;padding:18px;border-radius:24px;background:color-mix(in srgb,#FFFFFF 8%,#0c0b10);border:1px solid rgba(255,255,255,.06);color:#fff;font:inherit;transition:transform .15s,background-color .2s}
+.qdv-tile:active{transform:scale(.97)}
+.qdv-tile .qd-ic{width:26px;height:26px;margin-bottom:auto}
+.qdv-tile b{font-size:19px;font-weight:600;margin-top:18px}
+.qdv-tile span{color:var(--qmute);font-size:14px;line-height:1.35;margin-top:4px}
+.qdv-tile.hot{background:linear-gradient(150deg,color-mix(in srgb,#C50337 32%,#14111a),color-mix(in srgb,#FFFFFF 7%,#0c0b10) 70%);border-color:rgba(197,3,55,.35)}
+.qdv-tile.hot span{color:#ff8aa6}
+.qdv-tile.wide{grid-column:1/-1;min-height:120px}
+.qdv-foot{text-align:center;font-size:12.5px;color:var(--qmute);margin:28px 0 8px}
+.qdv-foot button{background:none;border:0;color:var(--qmute);font:inherit;text-decoration:underline;text-underline-offset:3px;padding:0}
+/* Nachrichten */
+.qdv-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:0 16px}.qdv-chips::-webkit-scrollbar{display:none}
+.qdv-chips button{flex:none;border-radius:99px;padding:9px 14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#fff;font:inherit;font-size:14px;transition:background-color .2s}
+.qdv-chips button.on{background:linear-gradient(135deg,#FF6D29,#C50337);border-color:transparent;font-weight:600}
+.qdv-lock{border-radius:28px;padding:22px 14px 16px;background:linear-gradient(180deg,#5a3c2c,#2b2018 60%,#1a1411);text-align:center}
+.qdv-time{font-size:64px;font-weight:600;line-height:1;letter-spacing:-.02em;color:rgba(255,255,255,.95);margin:4px 0 22px}
+.qdv-noti{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px;border-radius:22px;background:rgba(40,36,40,.88);border:1px solid rgba(255,255,255,.06)}
+.qdv-noti img{width:40px;height:40px;border-radius:10px;flex:none}
+.qdv-noti>div{min-width:0;flex:1}
+.qdv-nt{display:flex;justify-content:space-between;gap:8px}.qdv-nt b{font-size:15px;font-weight:600}.qdv-nt span{color:var(--qmute);font-size:13px;flex:none}
+.qdv-noti p{margin:3px 0 0;font-size:15px;line-height:1.35;color:#eee}
+.qdv-when{display:flex;justify-content:space-between;gap:12px;margin:18px 2px 14px;font-size:15px}.qdv-when span{color:var(--qmute)}.qdv-when b{font-weight:600;text-align:right}
+.qdv-send{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:0}.qdv-send .qd-ic{width:20px;height:20px}
+.qdv-card{margin-top:20px;padding:18px;border-radius:24px;background:color-mix(in srgb,#FFFFFF 6%,#0c0b10);border:1px solid rgba(255,255,255,.06)}
+.qdv-card h3{margin:0 0 14px;font-size:18px;font-weight:600}
+.qdv-card .qdv-noti{background:rgba(255,255,255,.06)}
+.qdv-hold{position:relative;overflow:hidden;display:block;width:100%;margin-top:14px;padding:14px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#ddd;font:inherit;font-size:15px;-webkit-user-select:none;user-select:none;touch-action:none}
+.qdv-hold i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#FF6D29,#C50337)}
+.qdv-hold span{position:relative}
+.qdv-hold.lauf i{transform:scaleX(1);transition:transform 1.5s linear}
+.qdv-hold.done i{transform:scaleX(1)}.qdv-hold.done{color:#fff}
+.qdv-hold:disabled{opacity:.45}
+/* Listen auf den Unterseiten */
+.qdv-list{background:color-mix(in srgb,#FFFFFF 6%,#0c0b10);border:1px solid rgba(255,255,255,.06);border-radius:24px;overflow:hidden}
 .qdv-list>*+*{border-top:1px solid var(--qline)}
-.qdv-sum{display:grid;grid-template-columns:repeat(4,1fr);margin-top:4px}
-.qdv-sum>div{padding:12px 8px;text-align:center}.qdv-sum>div+div{border-left:1px solid var(--qline)}
-.qdv-sum b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
-.qdv-sum small{display:block;font-size:12px;color:var(--qmute);margin-top:2px;line-height:1.25}
-.qdv-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;background:none;border:0;color:inherit;font:inherit;text-align:left;transition:background-color .2s}
-button.qdv-row:active{background:rgba(255,255,255,.05)}
-.qdv-av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:600;background:rgba(255,255,255,.1);color:#fff}
+.qdv-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;background:none;border:0;color:inherit;font:inherit;text-align:left}
+.qdv-av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:600;color:#fff;background:linear-gradient(135deg,#FF6D29,#C50337)}
 .qdv-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
 .qdv-t b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qdv-t small,.qdv-meta{font-size:12.5px;color:var(--qmute)}
-.qdv-t small{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .qdv-k{color:#FF8A55}.qdv-s{color:#FF4D79}
-.qdv-chev{color:var(--qmute);transition:transform .25s}.qdv-n.auf .qdv-chev{transform:rotate(90deg)}
-.qdv-more{padding:0 16px 16px 64px}
-.qdv-more .qdv-meta{margin:0 0 12px;line-height:1.45}
-.qdv-ren{display:flex;gap:8px}
-.qdv-ren input{flex:1;min-width:0;font:inherit;color:#fff;background:var(--qbg);border:1px solid var(--qline);border-radius:12px;padding:9px 12px}
-.qdv-pill{font:inherit;font-size:14px;font-weight:500;color:#fff;background:rgba(255,255,255,.08);border:1px solid var(--qline);border-radius:99px;padding:8px 14px;transition:background-color .2s}
-.qdv-pill:active{background:rgba(255,255,255,.14)}.qdv-pill:disabled{opacity:.4}
-.qdv-pill.rot{color:#FF6B6E}
+.qdv-pi{color:#6b6770}.qdv-pi.an{color:#4ADE80}
+.qdv-more{padding:0 16px 16px 66px}.qdv-more .qdv-meta{margin:0 0 12px;line-height:1.45}
+.qdv-ren{display:flex;gap:8px}.qdv-ren input{flex:1;min-width:0;font:inherit;color:#fff;background:var(--qbg);border:1px solid var(--qline);border-radius:12px;padding:9px 12px}
+.qdv-pill{font:inherit;font-size:14px;font-weight:500;color:#fff;background:rgba(255,255,255,.08);border:1px solid var(--qline);border-radius:99px;padding:8px 14px}
+.qdv-pill:disabled{opacity:.4}.qdv-pill.rot{color:#FF6B6E}
 .qdv-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.qdv-test{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px}
-.qdv-test span{flex:1;min-width:0;font-size:15px}
-.qdv-fb{padding:12px 16px}.qdv-fb.ok{opacity:.45}
-.qdv-fb .qdv-top{display:flex;justify-content:space-between;gap:8px}
+.qdv-fb{padding:14px 16px}.qdv-fb.ok{opacity:.45}.qdv-fb .qdv-top{display:flex;justify-content:space-between;gap:8px}
 .qdv-fb p{margin:6px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}
-.qdv-fe{padding:12px 16px}
-.qdv-fe summary{cursor:pointer;list-style:none;font-size:14px}.qdv-fe summary::-webkit-details-marker{display:none}
+.qdv-fe{padding:12px 16px}.qdv-fe summary{cursor:pointer;list-style:none;font-size:14px}.qdv-fe summary::-webkit-details-marker{display:none}
 .qdv-fe pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--qmute);background:var(--qbg);border-radius:12px;padding:10px 12px;margin:8px 0 0}
-.qdv-empty{padding:14px 16px;color:var(--qmute)}
-.qdv-c{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;font-size:15px;line-height:1.4}
-.qdv-c .qd-dot{margin-top:6px}
-.qdv-stat{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;font-size:15px}
-.qdv-stat span{color:var(--qmute)}.qdv-stat b{font-weight:500;font-variant-numeric:tabular-nums}
-.qdv-wide{display:block;width:calc(100% - 32px);margin:12px 16px}
-.qdv-foot{text-align:center;font-size:12.5px;color:var(--qmute);margin:32px 0 8px}
-.qdv-foot button{background:none;border:0;color:var(--qmute);font:inherit;text-decoration:underline;text-underline-offset:3px;padding:0}
+.qdv-empty{padding:16px;color:var(--qmute);line-height:1.4}
+.qdv-c{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;font-size:15px;line-height:1.4}
+.qdv-ci{margin-top:1px}.qdv-ci.g{color:#4ADE80}.qdv-ci.y{color:#FBBF24}
+.qdv-stat{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;font-size:15px}.qdv-stat span{color:var(--qmute)}.qdv-stat b{font-weight:600;font-variant-numeric:tabular-nums}
+.qdv-wide{display:block;width:100%;margin-top:12px}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="qhg" gradientUnits="userSpaceOnUse" x1="110" y1="420" x2="410" y2="90"><stop offset="0" stop-color="#FF6D29"/><stop offset="1" stop-color="#C50337"/></linearGradient></defs></svg>
 <div id="quitt">
@@ -2342,7 +2371,7 @@ function spStart(){SPS.started=true;if(SPS.code)spConnect(SPS.code);addEventList
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 syncDate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDate();});setInterval(syncDate,60000);
 render();moveBar(true);try{start();}catch(e){console.error(e);}
-const QVER='quitt-v25';
+const QVER='quitt-v26';
 /* ---------- Quitt: Intro, Startmenü, Wechsel zwischen Klaus€ und Sp\it ---------- */
 const Q=(()=>{
 const g=id=>document.getElementById(id),qR=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -2531,8 +2560,11 @@ const IC={
   reload:'<path d="M3 12a9 9 0 0 1 15.5-6.3L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.3L3 16M3 21v-5h5"/>',
   x:'<path d="M18 6L6 18M6 6l12 12"/>',
   chev:'<path d="M9 6l6 6-6 6"/>',
+  user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/>',
+  check:'<path d="M20 6L9 17l-5-5"/>',
 };
 const ic=(k,c='')=>`<svg class="qd-ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const badge=k=>`<div class="qd-badge">${ic(k)}</div>`;
 const MARKE='<svg class="qdv-logo" viewBox="0 0 512 512" aria-hidden="true"><path d="M120 270L222 372L396 150" fill="none" stroke="url(#qhg)" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function sheet(html){
   const s=el(`<div class="qd-wrap"><div class="qd-scrim"></div><div class="qd-card" role="dialog" aria-modal="true"><div class="qd-grab"></div><div class="qd-body">${html}</div></div></div>`);
@@ -2546,7 +2578,7 @@ const kennt=()=>{const n=new Set();try{(S.meta.people||[]).forEach(p=>n.add(gros
 function frageName(fertig){
   if(name()){fertig&&fertig();return;}
   const k=kennt();
-  const s=sheet(`<h2>Wie heißt du?</h2><p class="qd-mute">So sehen die anderen, wer etwas eingetragen hat. Das fragt Quitt nur einmal.</p>
+  const s=sheet(`${badge('user')}<h2>Wie heißt du?</h2><p class="qd-mute">So sehen die anderen, wer etwas eingetragen hat. Das fragt Quitt nur einmal.</p>
   <input id="qdname" maxlength="30" autocomplete="given-name" autocapitalize="words" placeholder="Vorname" aria-label="Dein Name">
   <div class="qd-prev" id="qdprev"></div>
   ${k.length?`<label>Oder antippen</label><div class="qd-chips">${k.map(n=>`<button data-n="${h(n)}">${h(n)}</button>`).join('')}</div>`:''}
@@ -2557,7 +2589,7 @@ function frageName(fertig){
   s.querySelectorAll('.qd-chips button').forEach(b=>b.addEventListener('click',()=>{i.value=b.dataset.n;upd();}));
   ok.addEventListener('click',()=>{const v=gross(i.value);if(!v)return;LS('quitt-name',v);hallo();
     if(kannPush()&&Notification.permission==='default'&&base){
-      s.body(`<h2>Benachrichtigungen</h2><p class="qd-mute">Hallo ${h(v)}. Sollen wir dir Bescheid geben, wenn jemand einen Klause-Abend speichert oder etwas in Sp\\it einträgt?</p><button class="qd-btn" id="qdpush">Aktivieren</button><button class="qd-link" id="qdspaeter">Später</button>`);
+      s.body(`${badge('bell')}<h2>Benachrichtigungen</h2><p class="qd-mute">Hallo ${h(v)}. Sollen wir dir Bescheid geben, wenn jemand einen Klause-Abend speichert oder etwas in Sp\\it einträgt?</p><button class="qd-btn" id="qdpush">Aktivieren</button><button class="qd-link" id="qdspaeter">Später</button>`);
       s.querySelector('#qdpush').addEventListener('click',async e=>{e.target.disabled=true;await an();s.close();fertig&&fertig();});
       s.querySelector('#qdspaeter').addEventListener('click',()=>{s.close();fertig&&fertig();});
     }else{s.close();fertig&&fertig();}
@@ -2581,7 +2613,7 @@ function glocke(){
       aus:['','Aus','Schalte sie ein, um bei neuen Klause-Abenden und Sp\\it-Buchungen Bescheid zu bekommen.','Einschalten'],
       gesperrt:['warn','Gesperrt','Quitt darf gerade keine Mitteilungen schicken. Du erlaubst es in den iPhone-Einstellungen unter Mitteilungen › Quitt.',''],
       nein:['warn','Nicht möglich','Benachrichtigungen gehen nur, wenn Quitt über „Zum Home-Bildschirm“ installiert ist.','']}[st];
-    const s=sheet(`<h2>Benachrichtigungen</h2><div class="qd-state"><span class="qd-dot ${t[0]}"></span><b>${t[1]}</b></div><p class="qd-mute qd-small" style="margin-top:12px">${t[2]}</p>${t[3]?`<button class="qd-btn" id="qdt">${t[3]}</button>`:''}<button class="qd-link" id="qdc">Schließen</button>`);
+    const s=sheet(`${badge(st==='an'?'bell':'bellOff')}<h2>Benachrichtigungen</h2><div class="qd-state"><span class="qd-dot ${t[0]}"></span><b>${t[1]}</b></div><p class="qd-mute qd-small" style="margin-top:12px">${t[2]}</p>${t[3]?`<button class="qd-btn" id="qdt">${t[3]}</button>`:''}<button class="qd-link" id="qdc">Schließen</button>`);
     s.querySelector('.qd-scrim').onclick=s.querySelector('#qdc').onclick=()=>s.close();
     const b=s.querySelector('#qdt');if(b)b.onclick=async()=>{b.disabled=true;if(st==='an')await aus();else await an();s.close();};
   });
@@ -2589,10 +2621,10 @@ function glocke(){
 
 /* ---------- Feedback ---------- */
 function feedback(){
-  const s=sheet(`<h2>Feedback</h2><p class="qd-mute">Ein Fehler oder eine Idee? Das geht direkt an Ramon.</p><textarea id="qdfb" rows="4" maxlength="1000" placeholder="Deine Nachricht" aria-label="Feedback"></textarea><button class="qd-btn" id="qdsend" disabled>Senden</button><button class="qd-link" id="qdc">Abbrechen</button>`);
+  const s=sheet(`${badge('msg')}<h2>Feedback</h2><p class="qd-mute">Ein Fehler oder eine Idee? Das geht direkt an Ramon.</p><textarea id="qdfb" rows="4" maxlength="1000" placeholder="Deine Nachricht" aria-label="Feedback"></textarea><button class="qd-btn" id="qdsend" disabled>Senden</button><button class="qd-link" id="qdc">Abbrechen</button>`);
   const t=s.querySelector('#qdfb'),b=s.querySelector('#qdsend');t.oninput=()=>b.disabled=!t.value.trim();
   s.querySelector('.qd-scrim').onclick=s.querySelector('#qdc').onclick=()=>s.close();
-  b.onclick=async()=>{b.disabled=true;b.textContent='Wird gesendet …';try{await api('feedback',{id:id(),text:t.value});s.body('<h2>Danke</h2><p class="qd-mute">Dein Feedback ist bei Ramon angekommen.</p>');setTimeout(()=>s.close(),1500);}catch(e){b.disabled=false;b.textContent='Nochmal senden';}};
+  b.onclick=async()=>{b.disabled=true;b.textContent='Wird gesendet …';try{await api('feedback',{id:id(),text:t.value});s.body(badge('check')+'<h2>Danke</h2><p class="qd-mute">Dein Feedback ist bei Ramon angekommen.</p>');setTimeout(()=>s.close(),1500);}catch(e){b.disabled=false;b.textContent='Nochmal senden';}};
   setTimeout(()=>t.focus(),380);
 }
 
@@ -2612,62 +2644,103 @@ function geheim(){
   w.addEventListener('contextmenu',e=>e.preventDefault());
 }
 function login(){
-  const s=sheet(`<h2>Dev</h2><input id="qdpw" type="password" autocomplete="current-password" placeholder="Passwort" aria-label="Dev-Passwort"><p class="qd-err" id="qderr"></p><button class="qd-btn" id="qdgo" style="margin-top:12px">Anmelden</button><button class="qd-link" id="qdc">Abbrechen</button>`);
+  const s=sheet(`${badge('tool')}<h2>Dev</h2><input id="qdpw" type="password" autocomplete="current-password" placeholder="Passwort" aria-label="Dev-Passwort"><p class="qd-err" id="qderr"></p><button class="qd-btn" id="qdgo" style="margin-top:12px">Anmelden</button><button class="qd-link" id="qdc">Abbrechen</button>`);
   const p=s.querySelector('#qdpw'),go=s.querySelector('#qdgo');
   s.querySelector('.qd-scrim').onclick=s.querySelector('#qdc').onclick=()=>s.close();
   const los=async()=>{go.disabled=true;try{const j=await api('dev/login',{p:p.value,id:id()});LS('quitt-dev',j.token);s.close();tools();devScreen();}catch(e){s.querySelector('#qderr').textContent=e.status===401?'Falsches Passwort':e.status===429?'Zu viele Versuche, bitte später nochmal':'Dienst nicht erreichbar';go.disabled=false;}};
   go.onclick=los;p.onkeydown=e=>{if(e.key==='Enter')los();};setTimeout(()=>p.focus(),380);
 }
 
-/* ---------- Dev Screen ---------- */
-const ARTEN={'k-neu':'Neuer Klause-Abend','k-edit':'Abend geändert','k-del':'Abend gelöscht','s-neu':'Neue Ausgabe','s-edit':'Buchung geändert','s-del':'Buchung gelöscht','s-pay':'Überweisung','s-klause':'Klause in Sp\\it','test':'Einfacher Test'};
+/* ---------- Dev Screen: Kacheln wie bei CineView, jede führt auf eine eigene Seite ---------- */
+const ARTEN={
+  'k-neu':['Neuer Klause-Abend','Wenn jemand einen Abend speichert'],
+  'k-edit':['Abend geändert','Wenn jemand einen Abend bearbeitet'],
+  'k-del':['Abend gelöscht','Wenn jemand einen Abend löscht'],
+  's-neu':['Neue Ausgabe','Wenn jemand in Sp\\it etwas einträgt'],
+  's-edit':['Buchung geändert','Wenn jemand eine Buchung bearbeitet'],
+  's-del':['Buchung gelöscht','Wenn jemand eine Buchung löscht'],
+  's-pay':['Überweisung','Wenn jemand Geld überweist'],
+  's-klause':['Klause in Sp\\it','Wenn ein Abend in Sp\\it eingetragen wird'],
+  'test':['Testnachricht','Nur von Hand aus dem Dev Screen'],
+};
 const vor=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'gerade eben':m<60?`vor ${m} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:m<2880?'gestern':`vor ${Math.round(m/1440)} Tagen`;};
 const am=t=>new Date(t).toLocaleString('de-DE',{day:'numeric',month:'numeric',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+const uhr=()=>new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 const euro=c=>(Math.round(c)/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
-let D=null,sel=null;
-const kopf=()=>`<header>${MARKE}<h1>Dev</h1><button data-d="neu" aria-label="Neu laden">${ic('reload')}</button><button data-d="zu" aria-label="Schließen">${ic('x')}</button></header>`;
+Object.assign(IC,{
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  alert:'<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0M12 9v4M12 17h.01"/>',
+  pulse:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  chart:'<path d="M3 3v18h18M7 16v-3M12 16V8M17 16v-6"/>',
+  save:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  back:'<path d="M15 18l-6-6 6-6"/>',
+  phone:'<path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2"/>',
+  ok:'<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4L12 14l-3-3"/>',
+});
+let D=null,sel=null,seite='start',art='k-neu';
 async function devScreen(){
   let v=document.getElementById('qdev');
-  if(!v){v=el('<div id="qdev" role="dialog" aria-label="Dev Screen"></div>');document.body.appendChild(v);v.addEventListener('click',devKlick);}
-  v.innerHTML=`<div class="qdv-in">${kopf()}<p class="qd-mute">Lädt …</p></div>`;
+  if(!v){v=el('<div id="qdev" role="dialog" aria-label="Dev Screen"></div>');document.body.appendChild(v);v.addEventListener('click',devKlick);v.addEventListener('pointerdown',halten);}
+  seite='start';v.innerHTML=`<div class="qdv-in"><header><button data-d="zu" aria-label="Schließen">${ic('back')}</button><h1>Dev Screen</h1></header><p class="qd-mute">Lädt …</p></div>`;
   requestAnimationFrame(()=>v.classList.add('on'));
-  try{D=await api('dev/stand',{},true);}catch(e){if(e.status===401){LS('quitt-dev',null);tools();v.querySelector('.qd-mute').textContent='Die Anmeldung ist abgelaufen. Halte „Quitt“ gedrückt, um dich neu anzumelden.';}else v.querySelector('.qd-mute').textContent='Der Dienst ist gerade nicht erreichbar.';return;}
+  try{D=await api('dev/stand',{id:id()},true);}catch(e){if(e.status===401){LS('quitt-dev',null);tools();v.querySelector('.qd-mute').textContent='Die Anmeldung ist abgelaufen. Halte „Quitt“ gedrückt, um dich neu anzumelden.';}else v.querySelector('.qd-mute').textContent='Der Dienst ist gerade nicht erreichbar.';return;}
   zeichne();
 }
 const leer=t=>`<div class="qdv-empty">${t}</div>`;
-function zeichne(){
-  const v=document.getElementById('qdev');if(!v||!D)return;const N=D.nutzer,ich=id();
-  const ber=b=>[b.includes('k')?'<span class="qdv-k">Klaus€</span>':'',b.includes('s')?'<span class="qdv-s">Sp\\it</span>':''].filter(Boolean).join(' · ');
-  const nutzer=N.map(n=>`<div class="qdv-n ${sel===n.id?'auf':''}"><button class="qdv-row" data-d="sel" data-id="${h(n.id)}" aria-expanded="${sel===n.id}"><span class="qdv-av">${h((n.name[0]||'?').toUpperCase())}</span><span class="qdv-t"><b>${h(n.name)}${n.id===ich?' (du)':''}</b><small><span class="qd-dot ${n.push?'an':''}" title="Benachrichtigungen ${n.push?'an':'aus'}"></span>${ber(n.b)||'ohne Gruppe'} · ${vor(n.zuletzt)}</small></span>${ic('chev','qdv-chev')}</button>
-    ${sel===n.id?`<div class="qdv-more"><p class="qdv-meta">${h(n.geraet||'Unbekanntes Gerät')} · Version ${h(n.version||'?')}<br>Dabei seit ${am(n.seit)} · ${n.offen}× geöffnet<br>Benachrichtigungen ${n.push?'an':'aus'}${n.dev?' · Dev-Handy':''}</p><div class="qdv-ren"><input id="qdren" value="${h(n.name)}" maxlength="30" aria-label="Neuer Name"><button class="qdv-pill" data-d="ren" data-id="${h(n.id)}">Umbenennen</button></div><div class="qdv-btns">${n.push?`<button class="qdv-pill" data-d="testp" data-id="${h(n.id)}">Test senden</button>`:''}<button class="qdv-pill rot" data-d="weg" data-id="${h(n.id)}">Entfernen</button></div></div>`:''}</div>`).join('')||leer('Noch niemand angemeldet');
-  const tests=Object.entries(ARTEN).map(([k,l])=>`<div class="qdv-test"><span>${l}</span><button class="qdv-pill" data-d="test" data-art="${k}" data-an="ich">An mich</button><button class="qdv-pill" data-d="test" data-art="${k}" data-an="alle">An alle</button></div>`).join('');
-  const fb=D.feedback.map(f=>`<div class="qdv-fb ${f.ok?'ok':''}"><div class="qdv-top"><b>${h(f.name)}</b><span class="qdv-meta">${am(f.zeit)}</span></div><p>${h(f.text)}</p><button class="qdv-pill" data-d="fbok" data-id="${f.id}" data-ok="${f.ok?0:1}">${f.ok?'Wieder öffnen':'Erledigt'}</button></div>`).join('')||leer('Noch kein Feedback');
-  const fe=D.fehler.slice(0,30).map(f=>`<details class="qdv-fe"><summary><b>${h(f.name||'Unbekannt')}</b> <span class="qdv-meta">· ${am(f.zeit)} · ${h(f.version||'')}</span></summary><pre>${h(f.text)}</pre></details>`).join('')||leer('Keine Fehler gemeldet');
-  const offen=D.feedback.filter(f=>!f.ok).length;
-  v.innerHTML=`<div class="qdv-in">${kopf()}
-  <div class="qdv-list qdv-sum"><div><b>${N.length}</b><small>Handys</small></div><div><b>${N.filter(n=>n.push).length}</b><small>mit Mitteilungen</small></div><div><b>${N.filter(n=>Date.now()-n.zuletzt<7*864e5).length}</b><small>aktiv in 7 Tagen</small></div><div><b>${offen}</b><small>Feedback offen</small></div></div>
-  <h2>Nutzer</h2><div class="qdv-list">${nutzer}</div>
-  <h2>Nachrichten testen</h2><div class="qdv-list">${tests}</div><p class="qd-mute qd-small" style="margin:8px 4px 0">Geht nur an Handys mit eingeschalteten Mitteilungen. Die Beträge sind Beispiele.</p>
-  <h2>Feedback${offen?` <small>${offen} offen</small>`:''}</h2><div class="qdv-list">${fb}</div>
-  <h2>Fehler${D.fehler.length?` <small>${D.fehler.length}</small>`:''}</h2><div class="qdv-list">${fe}${D.fehler.length?'<button class="qdv-pill qdv-wide" data-d="feleer">Alle löschen</button>':''}</div>
-  <h2>Datencheck</h2><div class="qdv-list">${check()}</div>
-  <h2>Statistik</h2><div class="qdv-list">${statistik()}</div>
-  <h2>Sicherung</h2><div class="qdv-list"><p class="qd-mute qd-small" style="margin:12px 16px 0">Alle Daten von Klaus€ und Sp\\it, die auf diesem Handy geladen sind, als Datei</p><button class="qdv-pill qdv-wide" data-d="backup">Sicherung herunterladen</button></div>
-  <p class="qdv-foot">${h(typeof QVER!=='undefined'?QVER:'')} · Dev-Zugang nur auf diesem Handy · <button data-d="abmelden">Abmelden</button></p></div>`;
-}
-function check(){
-  const z=[],ok=(g,t)=>z.push(`<div class="qdv-c"><span class="qd-dot ${g?'an':'warn'}"></span><span>${t}</span></div>`);
+const prüfungen=()=>{const z=[];const ok=(g,t)=>z.push([g,t]);
   try{const sp=typeof SPDATA!=='undefined'&&SPDATA&&SPDATA.entries;
     if(sp&&sp.length){const b=balances(),s=Object.values(b).reduce((q,x)=>q+x,0);ok(Math.abs(s)<=1,`Sp\\it-Salden ergeben zusammen ${euro(s)}`);
       const ids=sp.map(e=>e.id),dup=ids.filter((x,i)=>ids.indexOf(x)!==i);ok(!dup.length,dup.length?`${dup.length} doppelte Buchungen`:'Keine doppelten Buchungen');
-      const krumm=sp.filter(e=>Math.abs(Object.values(e.shares||{}).reduce((q,x)=>q+x,0)-e.amount)>1);ok(!krumm.length,krumm.length?`${krumm.length} Buchungen, deren Anteile nicht zum Betrag passen: ${krumm.slice(0,3).map(e=>h(e.title)).join(', ')}`:'Alle Anteile passen zu den Beträgen');
-    }else z.push(leer('Sp\\it ist auf diesem Handy nicht geladen'));
+      const krumm=sp.filter(e=>Math.abs(Object.values(e.shares||{}).reduce((q,x)=>q+x,0)-e.amount)>1);ok(!krumm.length,krumm.length?`${krumm.length} Buchungen, deren Anteile nicht zum Betrag passen: ${krumm.slice(0,3).map(e=>h(e.title)).join(', ')}`:'Alle Anteile passen zu den Beträgen');}
     const ev=typeof S!=='undefined'&&S.evenings||[];
     if(ev.length){const krumm=ev.filter(e=>Math.abs(e.people.reduce((q,p)=>q+(p.share||0),0)-e.total)>1);ok(!krumm.length,krumm.length?`${krumm.length} Klause-Abende, deren Anteile nicht zur Summe passen`:'Alle Klause-Abende gehen auf');
-      if(sp){const fehlt=ev.filter(e=>{try{return splidText(e).length&&!spitDone(e);}catch(x){return false;}});ok(!fehlt.length,fehlt.length?`${fehlt.length} Klause-Abende noch nicht in Sp\\it: ${fehlt.slice(-4).map(e=>dateShort(e.date)).join(', ')}`:'Alle Klause-Abende sind in Sp\\it');}
-    }
-  }catch(e){z.push(`<div class="qdv-c"><span class="qd-dot warn"></span><span>Check fehlgeschlagen: ${h(e.message)}</span></div>`);}
-  return z.join('');
+      if(sp){const fehlt=ev.filter(e=>{try{return splidText(e).length&&!spitDone(e);}catch(x){return false;}});ok(!fehlt.length,fehlt.length?`${fehlt.length} Klause-Abende noch nicht in Sp\\it: ${fehlt.slice(-4).map(e=>dateShort(e.date)).join(', ')}`:'Alle Klause-Abende sind in Sp\\it');}}
+  }catch(e){ok(false,'Check fehlgeschlagen: '+h(e.message));}
+  return z;};
+function kachel(d,ikon,titel,text,cls=''){return `<button class="qdv-tile ${cls}" data-d="${d}">${ic(ikon)}<b>${titel}</b><span>${text}</span></button>`;}
+function zeichne(){
+  const v=document.getElementById('qdev');if(!v||!D)return;const N=D.nutzer;
+  const offen=D.feedback.filter(f=>!f.ok).length,pr=prüfungen(),warn=pr.filter(x=>!x[0]).length;
+  const ev=typeof S!=='undefined'&&S.evenings||[],sp=typeof SPDATA!=='undefined'&&SPDATA&&SPDATA.entries||[];
+  let inhalt='';
+  if(seite==='start'){
+    const push=N.filter(n=>n.push).length,aktiv=N.filter(n=>Date.now()-n.zuletzt<7*864e5).length;
+    inhalt=`<div class="qdv-hero">${MARKE}<b>Quitt</b><span>Stand von ${uhr()} Uhr</span>
+      <div class="qdv-hstat"><span><i class="g"></i><b>${N.length}</b> Handys</span><span><i class="${push?'g':'y'}"></i><b>${push}</b> mit Mitteilungen</span><span><i class="${aktiv?'g':'y'}"></i><b>${aktiv}</b> aktiv</span></div></div>
+    <div class="qdv-tiles">
+      ${kachel('nachrichten','bell','Nachrichten','Ansehen und aufs Handy schicken')}
+      ${kachel('personen','users','Personen',N.length===1?'1 Person dabei':N.length+' Personen dabei')}
+      ${kachel('feedback','msg','Feedback',offen?(offen===1?'1 offen':offen+' offen'):'Alles erledigt',offen?'hot':'')}
+      ${kachel('fehler','alert','Fehler',D.fehler.length?(D.fehler.length===1?'1 gemeldet':D.fehler.length+' gemeldet'):'Keine Fehler',D.fehler.length?'hot':'')}
+      ${kachel('check','pulse','Datencheck',!pr.length?'Daten nicht geladen':warn?(warn===1?'1 Hinweis':warn+' Hinweise'):'Alles in Ordnung',warn?'hot':'')}
+      ${kachel('statistik','chart','Statistik',`${ev.length} Abende · ${sp.length} Buchungen`)}
+      ${kachel('backup','save','Sicherung','Alle Daten als Datei herunterladen','wide')}
+    </div>
+    <p class="qdv-foot">${h(typeof QVER!=='undefined'?QVER:'')} · Dev-Zugang nur auf diesem Handy · <button data-d="abmelden">Abmelden</button></p>`;
+  }
+  if(seite==='nachrichten'){
+    const m=D.vorschau&&D.vorschau[art]||{t:'',x:''},t=D.vorschau&&D.vorschau.test||{t:'',x:''},abos=N.filter(n=>n.push).length;
+    const blase=(x)=>`<div class="qdv-noti"><img src="quitt-180.png" alt=""><div><div class="qdv-nt"><b>${h(x.t)}</b><span>jetzt</span></div><p>${h(x.x)}</p></div></div>`;
+    inhalt=`<div class="qdv-chips">${Object.entries(ARTEN).filter(([k])=>k!=='test').map(([k,a])=>`<button data-d="art" data-art="${k}" class="${k===art?'on':''}">${a[0]}</button>`).join('')}</div>
+    <div class="qdv-lock"><div class="qdv-time">${uhr()}</div>${blase(m)}</div>
+    <div class="qdv-when"><span>Kommt</span><b>${ARTEN[art][1]}</b></div>
+    <button class="qd-btn qdv-send" data-d="test" data-art="${art}" data-an="ich">${ic('bell')}An mein Handy senden</button>
+    <p class="qd-mute qd-small">Geht nur an dieses Handy. Sperre es nach dem Tippen, dann siehst du sie am besten. Die Beträge sind Beispiele, dein Name ist echt.</p>
+    <div class="qdv-card"><h3>Testnachricht an alle Handys</h3>${blase(t)}
+      <button class="qdv-hold" data-hold="alle" ${abos?'':'disabled'}><i></i><span>${abos?`Gedrückt halten: an ${abos} ${abos===1?'Handy':'Handys'} senden`:'Noch kein Handy mit Mitteilungen'}</span></button>
+      <p class="qd-mute qd-small" style="margin:12px 0 0">Schickt allen eine kurze Nachricht, dass die Mitteilungen ankommen.</p></div>`;
+  }
+  if(seite==='personen'){
+    const ich=id(),ber=b=>[b.includes('k')?'<span class="qdv-k">Klaus€</span>':'',b.includes('s')?'<span class="qdv-s">Sp\\it</span>':''].filter(Boolean).join(' · ');
+    inhalt=`<div class="qdv-list">${N.map(n=>`<div class="qdv-n ${sel===n.id?'auf':''}"><button class="qdv-row" data-d="sel" data-id="${h(n.id)}" aria-expanded="${sel===n.id}"><span class="qdv-av">${h((n.name[0]||'?').toUpperCase())}</span><span class="qdv-t"><b>${h(n.name)}${n.id===ich?' (du)':''}</b><small>${ber(n.b)||'ohne Gruppe'} · ${vor(n.zuletzt)}</small></span>${ic(n.push?'bell':'bellOff','qdv-pi'+(n.push?' an':''))}</button>
+      ${sel===n.id?`<div class="qdv-more"><p class="qdv-meta">${h(n.geraet||'Unbekanntes Gerät')} · Version ${h(n.version||'?')}<br>Dabei seit ${am(n.seit)} · ${n.offen}× geöffnet<br>Mitteilungen ${n.push?'an':'aus'}${n.dev?' · Dev-Handy':''}</p><div class="qdv-ren"><input id="qdren" value="${h(n.name)}" maxlength="30" aria-label="Neuer Name"><button class="qdv-pill" data-d="ren" data-id="${h(n.id)}">Umbenennen</button></div><div class="qdv-btns">${n.push?`<button class="qdv-pill" data-d="testp" data-id="${h(n.id)}">Testnachricht senden</button>`:''}<button class="qdv-pill rot" data-d="weg" data-id="${h(n.id)}">Entfernen</button></div></div>`:''}</div>`).join('')||leer('Noch niemand angemeldet')}</div>`;
+  }
+  if(seite==='feedback')inhalt=`<div class="qdv-list">${D.feedback.map(f=>`<div class="qdv-fb ${f.ok?'ok':''}"><div class="qdv-top"><b>${h(f.name)}</b><span class="qdv-meta">${am(f.zeit)}</span></div><p>${h(f.text)}</p><button class="qdv-pill" data-d="fbok" data-id="${f.id}" data-ok="${f.ok?0:1}">${f.ok?'Wieder öffnen':'Erledigt'}</button></div>`).join('')||leer('Noch kein Feedback')}</div>`;
+  if(seite==='fehler')inhalt=`<div class="qdv-list">${D.fehler.slice(0,50).map(f=>`<details class="qdv-fe"><summary><b>${h(f.name||'Unbekannt')}</b> <span class="qdv-meta">· ${am(f.zeit)} · ${h(f.version||'')}</span></summary><pre>${h(f.text)}</pre></details>`).join('')||leer('Keine Fehler gemeldet')}</div>${D.fehler.length?'<button class="qdv-pill qdv-wide" data-d="feleer">Alle löschen</button>':''}`;
+  if(seite==='check')inhalt=`<div class="qdv-list">${pr.map(([g,t])=>`<div class="qdv-c">${ic(g?'ok':'alert','qdv-ci'+(g?' g':' y'))}<span>${t}</span></div>`).join('')||leer('Klaus€ und Sp\\it sind auf diesem Handy noch nicht geladen. Öffne beide einmal, dann kann ich prüfen.')}</div>`;
+  if(seite==='statistik')inhalt=`<div class="qdv-list">${statistik()}</div>`;
+  const titel={start:'Dev Screen',nachrichten:'Nachrichten',personen:'Personen',feedback:'Feedback',fehler:'Fehler',check:'Datencheck',statistik:'Statistik'}[seite];
+  v.innerHTML=`<div class="qdv-in"><header><button data-d="${seite==='start'?'zu':'start'}" aria-label="${seite==='start'?'Schließen':'Zurück'}">${ic('back')}</button><h1>${titel}</h1>${seite==='start'?`<button data-d="neu" aria-label="Neu laden">${ic('reload')}</button>`:''}</header><div class="qdv-page">${inhalt}</div></div>`;
 }
 function statistik(){
   const r=[];const zeile=(a,b)=>r.push(`<div class="qdv-stat"><span>${a}</span><b>${b}</b></div>`);
@@ -2677,6 +2750,16 @@ function statistik(){
     const top=(D&&D.nutzer||[]).slice().sort((a,b)=>b.offen-a.offen)[0];if(top)zeile('Öffnet Quitt am häufigsten',`${h(top.name)}, ${top.offen}×`);
   }catch(e){}
   return r.join('')||leer('Noch keine Daten');
+}
+/* „Gedrückt halten“ für die Nachricht an alle */
+function halten(e){
+  const b=e.target.closest('[data-hold]');if(!b||b.disabled)return;
+  b.classList.add('lauf');let fertig=false;
+  const t=setTimeout(async()=>{fertig=true;b.classList.remove('lauf');b.classList.add('done');if(navigator.vibrate)navigator.vibrate(40);
+    try{const j=await api('dev/test',{art:'test',an:'alle'},true);toast(`An ${j.an} ${j.an===1?'Handy':'Handys'} gesendet`);}catch(x){toast('Hat nicht geklappt: '+x.message);}
+    setTimeout(()=>b.classList.remove('done'),1200);},1500);
+  const los=()=>{if(!fertig){clearTimeout(t);b.classList.remove('lauf');}['pointerup','pointerleave','pointercancel'].forEach(x=>b.removeEventListener(x,los));};
+  ['pointerup','pointerleave','pointercancel'].forEach(x=>b.addEventListener(x,los));
 }
 function sicherung(){
   const d={erstellt:new Date().toISOString(),version:typeof QVER!=='undefined'?QVER:'',klause:typeof S!=='undefined'?{meta:S.meta,evenings:S.evenings}:null,spit:typeof SPDATA!=='undefined'?{members:SPDATA.members,former:SPDATA.former,entries:SPDATA.entries}:null};
@@ -2689,6 +2772,8 @@ const toast=t=>{const x=el(`<div class="qd-toast">${h(t)}</div>`);document.body.
 async function devKlick(e){
   const b=e.target.closest('[data-d]');if(!b)return;const a=b.dataset.d,v=document.getElementById('qdev');
   if(a==='zu'){v.classList.remove('on');return;}
+  if(['nachrichten','personen','feedback','fehler','check','statistik','start'].includes(a)){seite=a;sel=null;zeichne();v.scrollTop=0;return;}
+  if(a==='art'){const x=document.querySelector('.qdv-chips').scrollLeft;art=b.dataset.art;zeichne();const c=document.querySelector('.qdv-chips');c.scrollLeft=x;const on=c.querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});return;}
   if(a==='neu'){devScreen();return;}
   if(a==='sel'){sel=sel===b.dataset.id?null:b.dataset.id;zeichne();return;}
   if(a==='backup'){sicherung();return;}
@@ -2701,7 +2786,7 @@ async function devKlick(e){
     if(a==='weg'){await api('dev/entfernen',{id:b.dataset.id},true);D.nutzer=D.nutzer.filter(x=>x.id!==b.dataset.id);sel=null;zeichne();}
     if(a==='fbok'){await api('dev/feedback',{id:+b.dataset.id,ok:b.dataset.ok==='1'},true);D.feedback.find(x=>x.id===+b.dataset.id).ok=b.dataset.ok==='1';zeichne();}
     if(a==='feleer'){await api('dev/fehlerleeren',{},true);D.fehler=[];zeichne();}
-  }catch(x){toast(x.status===410?'Kein Handy mit Mitteilungen gefunden':'Hat nicht geklappt: '+x.message);}
+  }catch(x){toast(x.status===410?(b.dataset.an==='ich'?'Auf diesem Handy sind die Mitteilungen aus':'Kein Handy mit Mitteilungen gefunden'):'Hat nicht geklappt: '+x.message);}
   b.disabled=false;
 }
 

@@ -180,6 +180,9 @@ async function dev(weg, r, env, ctx) {
   }
   if (!(await istDev(r, env))) return fehler(401);
   if (weg === 'stand') {
+    const q = await r.json().catch(() => ({}));
+    const ich = ID.test(q.id || '') ? await wer(env, q.id) : null;
+    const vorschau = Object.fromEntries(Object.keys(BEISPIELE).map((a) => { const m = nachricht(a, beispiel(a, ich?.name || 'Ramon'), ich?.name || 'Ramon', 'Ramon'); return [a, { t: m.t, x: m.x }]; }));
     const [n, g, f, e] = await env.DB.batch([
       env.DB.prepare('SELECT n.id, n.name, n.geraet, n.version, n.seit, n.zuletzt, n.offen, n.dev, (a.nutzer IS NOT NULL) AS push FROM nutzer n LEFT JOIN abo a ON a.nutzer = n.id ORDER BY n.zuletzt DESC'),
       env.DB.prepare('SELECT nutzer, art FROM gruppe'),
@@ -188,7 +191,7 @@ async function dev(weg, r, env, ctx) {
     ]);
     const ber = {};
     g.results.forEach((x) => (ber[x.nutzer] = (ber[x.nutzer] || '') + x.art));
-    return json({ nutzer: n.results.map((x) => ({ ...x, push: !!x.push, dev: !!x.dev, b: ber[x.id] || '' })), feedback: f.results.map((x) => ({ ...x, ok: !!x.ok })), fehler: e.results, arten: Object.keys(BEISPIELE) });
+    return json({ nutzer: n.results.map((x) => ({ ...x, push: !!x.push, dev: !!x.dev, b: ber[x.id] || '' })), feedback: f.results.map((x) => ({ ...x, ok: !!x.ok })), fehler: e.results, arten: Object.keys(BEISPIELE), vorschau });
   }
   const b = await r.json();
   if (weg === 'test') {
