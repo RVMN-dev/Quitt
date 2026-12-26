@@ -124,6 +124,8 @@ label.date input{position:absolute;inset:0;opacity:0;padding:0;height:100%}
 .meter{height:6px;border-radius:9px;background:color-mix(in srgb,#161316 50%,transparent);margin-top:10px;overflow:hidden}.meter i{display:block;height:100%;background:var(--acc);transition:width .4s}
 button.full{width:100%;text-align:left}
 .card.sel{border-color:var(--acc)}
+.r5{width:100%;text-align:left;gap:12px;color:inherit;font:inherit}.r5 .sw{flex:none;width:50px;height:30px;border-radius:99px;background:var(--line);position:relative;transition:background .25s}.r5 .sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.3,1.3,.5,1)}.r5[aria-checked=true] .sw{background:var(--acc)}.r5[aria-checked=true] .sw::after{transform:translateX(20px)}
+.tipx .row{gap:8px}.tipx .minus{position:static;width:36px;height:36px;flex:none;border-radius:50%;background:var(--bg);font-size:20px;color:inherit}.tipx .minus:disabled{opacity:.3}
 .dwrap{display:flex;align-items:center;gap:8px;flex:none}.dreset{font-size:13px;font-weight:600;color:var(--acc);padding:6px 4px}
 .memo{display:block;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:inherit;font:inherit;line-height:1.4;resize:none;min-height:58px;transition:border-color .25s}.memo:focus{outline:none;border-color:var(--acc)}.memo::placeholder{color:var(--mute)}
 .notes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.notes .chip{padding:10px 0;font-weight:600}
@@ -839,7 +841,7 @@ function exactShares(d,total){
   }
   return out;
 }
-const wishFor=(bill,pct=20)=>Math.ceil(bill*(100+pct)/50000)*500; /* +pct %, auf die nächsten 5 € */
+const wishFor=(bill,pct=20,st=500)=>Math.ceil(bill*(100+pct)/100/st)*st; /* +pct %, auf die nächsten 5 € (oder 1 €, wenn ausgeschaltet) */
 const cashOf=n=>ALL.reduce((s,v)=>s+VAL[v]*((n&&n[v])||0),0);
 /* Eine einzelne 50-Cent-Münze bleibt in der Tasche */
 const usable=n=>{const o=Object.assign({},n);if((o.m05||0)%2)o.m05--;return o;};
@@ -876,11 +878,14 @@ function suggest(have,shares,bill){
   return {status:'ok',given:dp.get(Math.min(...fit)).pick};
 }
 /* Endabrechnung aus tatsächlich gegebenen Scheinen */
-function settle(people,bill,wish){
+function settle(people,bill,wish,st=500){
   const drinks=people.map(p=>p.drinks), paid=people.map(p=>p.paid);
+  let ex=people.map(p=>p.tipx||0),X=ex.reduce((a,b)=>a+b,0);
   const S=paid.reduce((a,b)=>a+b,0);
   if(S<bill) return {ok:false,missing:bill-S};
-  const short=S<wish, change=short?0:Math.floor((S-wish)/500)*500, total=S-change, shares=exactShares(drinks,total);
+  const short=S<wish, change=short?0:Math.floor((S-wish)/st)*st, total=S-change;
+  if(total-X<bill){ex=ex.map(()=>0);X=0;}
+  const shares=exactShares(drinks,total-X).map((v,i)=>v+ex[i]);
   const bal=paid.map((p,i)=>p-shares[i]), back=people.map(()=>0);
   if(change){const top=bal.map((_,i)=>i).sort((a,b)=>bal[b]-bal[a])[0]; back[top]=change; bal[top]-=change;}
   const open=bal.slice(), transfers=[];
@@ -895,7 +900,7 @@ function settle(people,bill,wish){
     }
   };
   match(p=>p.splid); match(()=>true);
-  return {ok:true,shares,total,tip:total-bill,short,change,back,balance:bal,transfers};
+  return {ok:true,shares,total,tip:total-bill,extra:X,short,change,back,balance:bal,transfers};
 }
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1008,7 +1013,7 @@ function importData(text){
 }
 
 /* ---------- Zustand der Oberfläche ---------- */
-let tab='evening',anim='',bump='',added='',editDrink=null,armed='',openEv='',openMonth='',sheet=null,msg='',cashWho='',who='',wishOpen=false,openP='',coinsOpen=false,lastPct=0,lastCash=0;
+let tab='evening',anim='',bump='',added='',editDrink=null,armed='',openEv='',openMonth='',sheet=null,msg='',cashWho='',who='',wishOpen=false,tipxOpen=false,openP='',coinsOpen=false,lastPct=0,lastCash=0;
 const D=()=>S.draft;
 const person=id=>S.meta.people.find(p=>p.id===id);
 const present=()=>D().ids.map(person).filter(Boolean);
@@ -1023,7 +1028,13 @@ const taken=did=>present().reduce((s,p)=>s+((D().orders[p.id]||{})[did]||0),0);
 const openCount=()=>potItems().reduce((s,d)=>s+D().pot[d.id]-taken(d.id),0);
 const billC=()=>D().bill?parse(D().bill):potSum();
 const pctC=()=>D().pct??20;
-const wishC=()=>{if(!D().wish)return wishFor(billC()||0,pctC());const w=parse(D().wish);return w===null?null:Math.ceil(w/500)*500;};
+const stepC=()=>D().r5===false?100:500;
+const wishC=()=>{if(!D().wish)return wishFor(billC()||0,pctC(),stepC());const w=parse(D().wish);return w===null?null:Math.ceil(w/stepC())*stepC();};
+/* Extra-Trinkgeld einzelner Personen, kommt nur auf ihren eigenen Anteil */
+const tipxOf=pid=>(D().tipx||{})[pid]||0;
+const extraC=()=>present().reduce((s,p)=>s+tipxOf(p.id),0);
+const payC=()=>{const w=wishC();return w===null?null:w+extraC();};
+const rundText=()=>D().r5===false?'aufgerundet auf ganze Euro':'aufgerundet auf 5 €';
 const money=c=>c?(c/100).toFixed(2).replace('.',','):'';
 /* Nie mehr zugeteilt als im Pot liegt */
 function trim(){
@@ -1038,10 +1049,10 @@ const notesOf=pid=>D().notes[pid]||{};
 function plan(){
   const ps=present(), bill=billC(), wish=wishC();
   const drinks=ps.map(p=>drinkSum(p.id)), have=ps.map(p=>notesOf(p.id));
-  const shares=exactShares(drinks,wish), sug=suggest(have,shares,bill);
+  const ex=ps.map(p=>tipxOf(p.id)),shares=exactShares(drinks,wish).map((v,i)=>v+ex[i]), sug=suggest(have,shares,bill);
   const given=ps.map((p,i)=>{const g=D().given&&D().given[p.id];if(!g)return sug.given[i];const o={};ALL.forEach(v=>o[v]=Math.min(g[v]||0,have[i][v]||0));return usable(o);});
-  const people=ps.map((p,i)=>({id:p.id,name:p.name,splid:!!p.splid,items:orderItems(p.id),drinks:drinks[i],given:given[i],paid:cashOf(given[i])}));
-  return {ps,bill,wish,have,shares,sug,people,res:settle(people,bill,wish)};
+  const people=ps.map((p,i)=>({id:p.id,name:p.name,splid:!!p.splid,items:orderItems(p.id),drinks:drinks[i],tipx:ex[i],given:given[i],paid:cashOf(given[i])}));
+  return {ps,bill,wish,have,shares,sug,people,res:settle(people,bill,wish+ex.reduce((a,b)=>a+b,0),stepC())};
 }
 const noteText=g=>ALL.filter(v=>g[v]).map(v=>g[v]+'× '+eur(VAL[v])).join(', ')||'nichts';
 const stepper=(act,data,val,key,label,max)=>`<div class="step"><button data-a="${act}" ${data} data-n="-1" aria-label="${esc(label)} weniger" ${val?'':'disabled'}>−</button><output class="num ${cnt(key)}">${val}</output><button class="plus" data-a="${act}" ${data} data-n="1" aria-label="${esc(label)} mehr" ${max!==undefined&&val>=max?'disabled':''}>+</button></div>`;
@@ -1149,12 +1160,16 @@ function evening(){
   }
   if(st===3){
     const b=billC();
-    h+=`<div class="card">Die Rechnung<div class="big-num num mute-num">${eur(b)}</div></div><p class="row" style="margin:10px 0 0;padding:0 16px"><span>Summe inkl. <button class="pct num" data-a="pct" aria-haspopup="dialog" aria-label="Trinkgeld-Prozent ändern">${pctC()} %</button> =</span><b class="amount num" id="incl">${eur(Math.round(b*(100+pctC())/100))}</b></p><div class="card hot in" style="margin-top:10px">Das legen wir hin<div class="big-num num" id="pay">${wishC()===null?'–':eur(wishC())}</div><div id="pctnote">${pctC()} % Trinkgeld, aufgerundet auf 5 €</div></div><div id="hint"></div>`;
-    h+=wishOpen?`<div style="margin-top:12px"><label for="wish">Eigener Betrag in € (wird auf 5 € aufgerundet)</label><input class="big num" id="wish" inputmode="decimal" value="${esc(d.wish||money(wishFor(b,pctC())))}" autocomplete="off"></div><button class="link" data-a="wishauto">Wieder automatisch rechnen</button>`:'<button class="link" data-a="wishedit">ändern</button>';
+    h+=`<div class="card">Die Rechnung<div class="big-num num mute-num">${eur(b)}</div></div><p class="row" style="margin:10px 0 0;padding:0 16px"><span>Summe inkl. <button class="pct num" data-a="pct" aria-haspopup="dialog" aria-label="Trinkgeld-Prozent ändern">${pctC()} %</button> =</span><b class="amount num" id="incl">${eur(Math.round(b*(100+pctC())/100))}</b></p><div class="card hot in" style="margin-top:10px">Das legen wir hin<div class="big-num num" id="pay">${payC()===null?'–':eur(payC())}</div><div id="pctnote">${pctC()} % Trinkgeld, ${rundText()}${extraC()?' · inkl. '+eur(extraC())+' Extra':''}</div></div><div id="hint"></div>`;
+    h+=`<button class="card r5 row" data-a="r5" role="switch" aria-checked="${d.r5!==false}" style="margin-top:12px"><span class="grow">Auf 5 € aufrunden<br><span class="mute small">${d.r5===false?'Aus: nur auf ganze Euro, Wechselgeld genau':'An: auf den nächsten 5-€-Schein'}</span></span><i class="sw"></i></button>`;
+    const xs=present().filter(p=>tipxOf(p.id));
+    h+=`<button class="link" data-a="tipxopen" aria-expanded="${!!tipxOpen}">Extra-Trinkgeld${xs.length?': '+xs.map(p=>esc(p.name)+' +'+eur(tipxOf(p.id))).join(', '):''}</button>`;
+    if(tipxOpen)h+=`<p class="mute small" style="margin:4px 0 8px">Kommt obendrauf und nur auf den Anteil dieser Person. Für alle anderen ändert sich nichts.</p><div class="card list tipx">${present().map(p=>`<div class="row"><span class="grow">${esc(p.name)}</span><button class="minus" data-a="tipx" data-id="${p.id}" data-n="-1" aria-label="${esc(p.name)} 1 € weniger" ${tipxOf(p.id)?'':'disabled'}>−</button><b class="num" style="min-width:64px;text-align:center">${tipxOf(p.id)?'+'+eur(tipxOf(p.id)):'0 €'}</b><button class="minus plus" data-a="tipx" data-id="${p.id}" data-n="1" aria-label="${esc(p.name)} 1 € mehr">+</button></div>`).join('')}</div>`;
+    h+=wishOpen?`<div style="margin-top:12px"><label for="wish">Eigener Betrag in € (${d.r5===false?'wird auf ganze Euro':'wird auf 5 €'} aufgerundet, ohne Extra-Trinkgeld)</label><input class="big num" id="wish" inputmode="decimal" value="${esc(d.wish||money(wishFor(b,pctC(),stepC())))}" autocomplete="off"></div><button class="link" data-a="wishauto">Wieder automatisch rechnen</button>`:'<button class="link" data-a="wishedit">ändern</button>';
     h+=actions('next',billOk());
   }
   if(st===4){
-    const total=present().reduce((s,p)=>s+cashOf(notesOf(p.id)),0),use=present().reduce((s,p)=>s+cashOf(usable(notesOf(p.id))),0),w=wishC(),b=billC();
+    const total=present().reduce((s,p)=>s+cashOf(notesOf(p.id)),0),use=present().reduce((s,p)=>s+cashOf(usable(notesOf(p.id))),0),w=payC(),b=billC();
     h+=`<div class="card hot">${CASH}Geld im Pot<div class="big-num num" data-roll="${total}">${eur(total)}</div><div>${use>=w?'Reicht für '+eur(w):use>=b?'Reicht für die Rechnung, zum Zahlbetrag fehlen '+eur(w-use):'Für die Rechnung fehlen '+eur(b-use)}</div><div class="meter"><i data-to="${Math.min(100,use/w*100)}"></i></div></div><p class="mute" style="margin-top:12px">Tipp eine Person an. Schein antippen legt ihn dazu, gedrückt halten nimmt ihn raus.</p><div class="stack">`;
     present().forEach(p=>{const n=notesOf(p.id),c=cashOf(n),o=cashWho===p.id;
       h+=`<section class="card ${o?'sel':''}"><button class="row full" data-a="cash" data-id="${p.id}" aria-expanded="${o}"><span class="grow"><b>${esc(p.name)}</b><br><span class="mute">${c?noteText(n):'kein Geld'}</span></span><span class="amount num ${c?'acc':''} ${cnt('cash'+p.id)}">${eur(c)}</span></button>`;
@@ -1195,8 +1210,8 @@ function hint(){
     const nx=$('#next'); if(nx) nx.disabled=!(b>0);
   }else if(st===3){
     if(w!==null&&w<b) h='<div class="note">Der Betrag muss mindestens so hoch wie die Rechnung sein.</div>';
-    else if(w!==null) h=`<p class="mute" style="margin-top:10px">Trinkgeld ${eur(w-b)}</p>`;
-    $('#pay').textContent=w===null?'–':eur(w);
+    else if(w!==null) h=`<p class="mute" style="margin-top:10px">Trinkgeld ${eur(w-b+extraC())}${extraC()?` (davon ${eur(extraC())} extra)`:''}</p>`;
+    $('#pay').textContent=w===null?'–':eur(w+extraC());
     const nx=$('#next'); if(nx) nx.disabled=!billOk();
   }
   el.innerHTML=h;
@@ -1204,8 +1219,8 @@ function hint(){
 function record(){
   const P=plan(),r=P.res; if(!r.ok)return null;
   const memo=(D().memo||'').trim();
-  return {...(memo?{memo}:{}),id:D().editId,pct:pctC(),date:D().date,bill:P.bill,wish:P.wish,total:r.total,tip:r.tip,change:r.change,short:r.short,
-    people:P.people.map((p,i)=>({name:p.name,splid:p.splid,items:p.items,drinks:p.drinks,paid:p.paid,given:p.given,have:P.have[i],share:r.shares[i],back:r.back[i]})),
+  return {...(memo?{memo}:{}),...(D().r5===false?{r5:false}:{}),id:D().editId,pct:pctC(),date:D().date,bill:P.bill,wish:P.wish,total:r.total,tip:r.tip,change:r.change,short:r.short,
+    people:P.people.map((p,i)=>({name:p.name,splid:p.splid,items:p.items,drinks:p.drinks,...(p.tipx&&r.extra?{tipx:p.tipx}:{}),paid:p.paid,given:p.given,have:P.have[i],share:r.shares[i],back:r.back[i]})),
     transfers:r.transfers};
 }
 function result(r,animate){
@@ -1215,13 +1230,14 @@ function result(r,animate){
   h+=r.transfers.length?r.transfers.map((t,i)=>`<div class="row ${delay(i)}"><span class="grow"><b>${esc(r.people[t.from].name)}</b> <span class="mute" role="img" aria-label="an">${ARROW}</span> <b>${esc(r.people[t.to].name)}</b></span><span class="amount num acc">${eur(t.amount)}</span></div>`).join(''):'<div class="row">Niemand schuldet jemandem etwas.</div>';
   h+='</div><button class="btn ghost wide" style="margin-top:10px" data-a="splid" data-id="'+r.id+'">In Sp\\it eintragen</button><h2>Begründung</h2><div class="card list">';
   r.people.forEach((p,i)=>{
-    const tipPart=r.tip/n,diff=(r.bill-sum)/n,rest=p.share-p.drinks-tipPart-diff,line=(a,c)=>`<div class="row"><span>${a}</span><span class="num">${c}</span></div>`;
+    const tipPart=(r.tip-(r.extra||0))/n,diff=(r.bill-sum)/n,rest=p.share-p.drinks-tipPart-diff-(p.tipx||0),line=(a,c)=>`<div class="row"><span>${a}</span><span class="num">${c}</span></div>`;
     const net=p.paid-p.back-p.share,o=openP===r.id+i;
     h+=`<section><button class="row full" data-a="why" data-id="${r.id+i}" aria-expanded="${o}"><span class="grow"><b>${esc(p.name)}</b><br><span class="${net?'acc':'mute'} small">${net>0?'bekommt '+eur(net):net<0?'schuldet '+eur(-net):'ist quitt'}</span></span><span class="num">Anteil <b>${eur(p.share)}</b></span><span class="chev">${o?'▴':'▾'}</span></button>`;
     if(o){
       h+='<div class="lines in">';
       h+=p.items.length?p.items.map(x=>line(x.qty+'× '+esc(x.name),eur(x.qty*x.price))).join(''):line('Keine Getränke zugeteilt',eur(0));
       h+=line('Anteil Trinkgeld',eur(Math.round(tipPart)));
+      if(p.tipx) h+=line('Extra-Trinkgeld','+'+eur(p.tipx));
       if(Math.round(diff)) h+=line('Offenes und Differenz',(diff>0?'+':'')+eur(Math.round(diff)));
       if(Math.round(rest)) h+=line('Rundung auf volle Euro',(rest>0?'+':'')+eur(Math.round(rest)));
       h+=line('Gegeben ('+noteText(p.given)+')',eur(p.paid));
@@ -1385,6 +1401,9 @@ document.addEventListener('click',e=>{
   if(a==='coins')coinsOpen=!coinsOpen;
   if(a==='clearcash'){delete d.notes[id];d.given=null;bump='cash'+id;}
   if(a==='wishedit')wishOpen=true;
+  if(a==='r5'){d.r5=d.r5===false?undefined:false;if(d.r5===undefined)delete d.r5;d.given=null;}
+  if(a==='tipxopen')tipxOpen=!tipxOpen;
+  if(a==='tipx'){d.tipx=d.tipx||{};const v=Math.max(0,(d.tipx[id]||0)+100*n);if(v)d.tipx[id]=v;else delete d.tipx[id];d.given=null;}
   if(a==='wishauto'){wishOpen=false;d.wish='';d.given=null;}
   if(a==='why')openP=openP===id?'':id;
   if(a==='dateauto'){d.dateMan=false;d.date=evDay();local();}
@@ -1435,7 +1454,7 @@ function openWheel(){
   const set=v=>{
     v=Math.max(0,Math.min(50,v));if(v===cur)return;cur=v;mark();
     const d=D();d.pct=v;d.wish='';d.given=null;wishOpen=false;local();
-    const b=billC();$('.pct').textContent=v+' %';$('#incl').textContent=eur(Math.round(b*(100+v)/100));$('#pctnote').textContent=v+' % Trinkgeld, aufgerundet auf 5 €';hint();
+    const b=billC();$('.pct').textContent=v+' %';$('#incl').textContent=eur(Math.round(b*(100+v)/100));$('#pctnote').textContent=v+' % Trinkgeld, '+rundText()+(extraC()?' · inkl. '+eur(extraC())+' Extra':'');hint();
   };
   ul.scrollTop=cur*44;mark();
   ul.addEventListener('scroll',()=>set(Math.round(ul.scrollTop/44)),{passive:true});
@@ -1493,7 +1512,9 @@ function editEvening(id){
   });
   S.draft=d;
   if(potSum()!==e.bill)d.bill=money(e.bill);
-  if(e.wish!==wishFor(e.bill,d.pct))d.wish=money(e.wish);
+  if(e.r5===false)d.r5=false;
+  e.people.forEach(p=>{if(!p.tipx)return;const q=d.ids&&present().find(x=>x.name===p.name);if(q){d.tipx=d.tipx||{};d.tipx[q.id]=p.tipx;}});
+  if(e.wish!==wishFor(e.bill,d.pct,e.r5===false?100:500))d.wish=money(e.wish);
   openEv='';tab='evening';anim='slide-r';wishOpen=false;cashWho='';openP='';armed='';local();render();moveBar();
 }
 const restoreDraft=()=>{S.draft=S.backup||fresh();delete S.backup;};
@@ -2377,7 +2398,7 @@ function spStart(){SPS.started=true;if(SPS.code)spConnect(SPS.code);addEventList
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 syncDate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDate();});setInterval(syncDate,60000);
 render();moveBar(true);try{start();}catch(e){console.error(e);}
-const QVER='quitt-v27';
+const QVER='quitt-v28';
 /* ---------- Quitt: Intro, Startmenü, Wechsel zwischen Klaus€ und Sp\it ---------- */
 const Q=(()=>{
 const g=id=>document.getElementById(id),qR=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
