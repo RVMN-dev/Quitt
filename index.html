@@ -550,6 +550,17 @@ nav button .lbl{white-space:nowrap;display:block}nav button .lbl b{display:inlin
 .ctxbtn{flex:none;padding:7px 14px;border-radius:99px;border:1px solid #C50337;color:#FF4D79;font-size:14px;font-weight:600}
 .ctxl .ctxp{display:flex;justify-content:space-between;align-items:center;gap:10px}.ctxp>span{display:flex;flex-direction:column;min-width:0}.ctxp small{font-size:12.5px}
 .ctxs .card{display:block;padding:12px 14px}.ctxs .card p{margin:6px 0 0}
+
+.uaus{margin:-4px 0 6px}
+.urow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;border-radius:22px;background:var(--card);border:1px solid var(--line);color:inherit;font:inherit;text-align:left}
+.urow b{display:block;font-weight:600}.urow small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.urow .sw{flex:none;width:50px;height:30px;border-radius:99px;background:var(--line);position:relative;transition:background .25s}
+.urow .sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.3,1.3,.5,1)}
+.urow[aria-checked=true] .sw{background:#C50337}.urow[aria-checked=true] .sw::after{transform:translateX(20px)}
+.ulink{display:block;margin:8px 4px 0;color:var(--mute);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+.urange{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}.urange label{font-size:14px;color:var(--mute)}.urange input{margin-top:6px;width:100%;box-sizing:border-box}
+.urow2{gap:12px;cursor:pointer}.urow2 input{width:20px;height:20px;accent-color:#C50337;flex:none}.urow2 small{display:block;color:var(--mute);font-size:12.5px}
+.uerr{color:#ff6b8a;min-height:18px;margin:8px 0 0;font-size:14px}
 /* ---------- Quitt: Intro und Startmenü ---------- */
 #quitt{position:fixed;inset:0;z-index:50;background:#08080c;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 #quitt[hidden]{display:none}
@@ -1751,34 +1762,45 @@ const SHADES=n=>Array.from({length:n},(_,i)=>{const t=n<2?0:i/(n-1),a=[255,77,12
 const GSHADES=n=>Array.from({length:n},(_,i)=>{const t=n<2?0:i/(n-1),a=[134,239,172],b=[10,96,54];return `rgb(${a.map((v,k)=>Math.round(v+(b[k]-v)*t)).join(',')})`;});
 const GREYS=['#7A7480','#625D68','#4D4955','#3C3944'];
 /* sp.sm: 'b' = wer hat am meisten bezahlt, 'v' = wer hat am meisten verbraucht (Anteile) */
+/* Urlaub nur für die Stats ausblenden. Gilt für alle Handys, Rechnungen bleiben unberührt. */
+const U0={von:'2026-09-24',bis:'2026-09-28',leute:['Finn','Vicco']};
+const urlaub=()=>{if(SPDATA.urlaub)return SPDATA.urlaub;const u={...U0};u.drin=SPDATA.entries.filter(e=>e.date>=u.von&&e.date<=u.bis&&/^miles ramon/i.test(e.title||'')).map(e=>e.id);return u;};
+const nurUrlaub=(e,u)=>e.date>=u.von&&e.date<=u.bis&&[e.payer,...Object.keys(e.shares||{})].every(n=>u.leute.includes(n));
+const urlaubIds=(u=urlaub())=>new Set(SPDATA.entries.filter(e=>nurUrlaub(e,u)&&!(u.drin||[]).includes(e.id)).map(e=>e.id));
+const stE=()=>{if(!sp.uaus)return SPDATA.entries;const w=urlaubIds();return SPDATA.entries.filter(e=>!w.has(e.id));};
 function statRows(y){
-  const bz=sp.sm!=='v',A=SPDATA.entries.filter(e=>e.type==='a'&&(!y||+e.date.slice(0,4)===y)),val=(m)=>A.reduce((q,e)=>q+(bz?(e.payer===m?e.amount:0):(e.shares[m]||0)),0),cnt=m=>A.filter(e=>bz?e.payer===m:e.shares[m]).length;
+  const bz=sp.sm!=='v',A=stE().filter(e=>e.type==='a'&&(!y||+e.date.slice(0,4)===y)),val=(m)=>A.reduce((q,e)=>q+(bz?(e.payer===m?e.amount:0):(e.shares[m]||0)),0),cnt=m=>A.filter(e=>bz?e.payer===m:e.shares[m]).length;
   const rows=allN().map(m=>({m,ex:!SPDATA.members.includes(m),v:val(m),n:cnt(m)})).filter(x=>!x.ex||x.v>0).sort((a,b)=>b.v-a.v);
   return {rows,total:rows.reduce((q,x)=>q+x.v,0)};
 }
 const curY=()=>+today().slice(0,4),curM=()=>+today().slice(5,7);
 function yearsList(){
-  const ys=new Set([curY()]);SPDATA.entries.forEach(e=>{if(e.type==='a')ys.add(+e.date.slice(0,4));});
+  const ys=new Set([curY()]);stE().forEach(e=>{if(e.type==='a')ys.add(+e.date.slice(0,4));});
   return [...ys].sort((a,b)=>b-a);
 }
 /* Monate eines Jahres: im laufenden Jahr nur bis zum aktuellen Monat, vergangene Jahre alle 12 */
 function monthRows(y){
-  const A=SPDATA.entries.filter(e=>e.type==='a'&&+e.date.slice(0,4)===y),last=Math.max(0,...A.map(e=>+e.date.slice(5,7)));
+  const A=stE().filter(e=>e.type==='a'&&+e.date.slice(0,4)===y),last=Math.max(0,...A.map(e=>+e.date.slice(5,7)));
   const lim=y<curY()?12:y===curY()?Math.max(curM(),last):last;
   const r=MON.slice(0,lim).map((n,i)=>{const L=A.filter(e=>+e.date.slice(5,7)===i+1);return {n,v:L.reduce((q,e)=>q+e.amount,0),c:L.length};});
   return {r,total:r.reduce((q,x)=>q+x.v,0)};
 }
+const tagK=d=>+d.slice(8)+'.'+(+d.slice(5,7))+'.';
+function urlaubRow(){
+  const u=urlaub(),w=urlaubIds(u),sum=SPDATA.entries.filter(e=>w.has(e.id)&&e.type==='a').reduce((q,e)=>q+e.amount,0);
+  return `<div class="uaus"><button class="urow" data-s="uaus" role="switch" aria-checked="${!!sp.uaus}"><span class="grow"><b>Urlaub ausblenden</b><small>${tagK(u.von)}–${tagK(u.bis)} · ${u.leute.map(esc).join(', ')} · ${w.size} ${w.size===1?'Buchung':'Buchungen'}, ${eur(sum)}</small></span><i class="sw"></i></button><button class="ulink" data-s="uset">Urlaub festlegen</button></div>`;
+}
 function stats(){
   sp.yopen=sp.yopen||{};if(!sp.sm)sp.sm='b';
   return `<h1>Stats</h1><div class="smode" role="tablist">${[['b','Bezahlt'],['v','Verbraucht']].map(([k,l])=>`<button role="tab" data-s="smode" data-k="${k}" aria-selected="${sp.sm===k}">${l}</button>`).join('')}</div>
-  <h2 class="sech">Gesamt</h2>${pieBox('all')}
+  ${urlaubRow()}<h2 class="sech">Gesamt</h2>${pieBox('all')}
   <h2 class="sech">Top 5 Monate</h2><div class="months" id="months-0"></div>
   <h2 class="sech">Nach Jahr</h2>`+yearsList().map(y=>`<button class="yearbtn" data-s="year" data-y="${y}" aria-expanded="${!!sp.yopen[y]}"><span>Jahr ${y}</span><b class="num">${eur(monthRows(y).total)}</b><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="months" id="months-${y}"></div>`).join('');
 }
 /* Monatsliste: sec 0 = die 5 Monate mit den höchsten Ausgaben (alle Jahre), sonst die Monate eines Jahres */
 function monthList(sec){
   if(sec)return monthRows(sec).r.map((x,i)=>({...x,y:sec,i,lab:MON[i].slice(0,3)}));
-  const A=SPDATA.entries.filter(e=>e.type==='a');if(!A.length)return [];
+  const A=stE().filter(e=>e.type==='a');if(!A.length)return [];
   const ds=A.map(e=>e.date.slice(0,7)).sort(),now=today().slice(0,7),last=ds[ds.length-1]>now?ds[ds.length-1]:now,out=[];
   let y=+ds[0].slice(0,4),m=+ds[0].slice(5,7);const ey=+last.slice(0,4),em=+last.slice(5,7);
   while(y<ey||(y===ey&&m<=em)){const L=A.filter(e=>+e.date.slice(0,4)===y&&+e.date.slice(5,7)===m);out.push({n:MON[m-1],v:L.reduce((q,e)=>q+e.amount,0),c:L.length,y,i:m-1,lab:MON[m-1].slice(0,3)+' '+String(y).slice(2)});if(++m>12){m=1;y++;}}
@@ -1798,7 +1820,7 @@ function drawMonths(sec){
 function paintMonth(){
   const ms=sp.msel;
   openSecs().forEach(sec=>{
-    const r=monthList(sec),total=sec?r.reduce((q,x)=>q+x.v,0):SPDATA.entries.filter(e=>e.type==='a').reduce((q,e)=>q+e.amount,0),info=$('#minfo-'+sec);if(!info)return;
+    const r=monthList(sec),total=sec?r.reduce((q,x)=>q+x.v,0):stE().filter(e=>e.type==='a').reduce((q,e)=>q+e.amount,0),info=$('#minfo-'+sec);if(!info)return;
     const k=ms&&ms.sec===sec?r.findIndex(x=>x.y===ms.y&&x.i===ms.i):-1,x=k>=0?r[k]:null;
     document.querySelectorAll(`#months-${sec} .mrow`).forEach((el,j)=>{el.classList.toggle('sel',j===k);el.classList.toggle('dim',k>=0&&j!==k);});
     const best=r.reduce((q,z)=>z.v>(q?q.v:0)?z:q,null),was=info.dataset.k,key=x?sec+'-'+k:'';
@@ -1976,6 +1998,25 @@ function ctxSheet(){
   ${P.length?`<h2>3. Die Überweisungen</h2><div class="stack ctxs">${P.map(x=>`<div class="card"><b>${nm(x.from)} <i class="chev">→</i> ${nm(x.to)} · <span class="num">${eur(x.v)}</span></b><p class="mute fine">${why(x)}</p></div>`).join('')}</div>`:''}
   <button class="btn wide" data-s="sumclose" style="margin-top:16px">Verstanden</button></div>`;
   $('#app').appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('open')));
+}
+/* Fenster: Urlaub festlegen */
+function urlaubSheet(){
+  if($('#spsheet'))return;const u=urlaub();
+  const el=document.createElement('div');el.id='spsheet';el.className='peek';
+  el.innerHTML=`<div class="scrim" data-s="sumclose"></div><div class="sheet" role="dialog" aria-label="Urlaub festlegen"><div class="grab"></div><h1>Urlaub</h1><p class="mute">Gilt nur für die Stats und für alle in der Gruppe. Salden und Abrechnen bleiben, wie sie sind.</p>
+  <div class="urange"><label>Von<input type="date" class="sfield" id="uvon" value="${u.von}"></label><label>Bis<input type="date" class="sfield" id="ubis" value="${u.bis}"></label></div>
+  <h2>Wer war dabei</h2><div class="chips" id="uleute">${allN().map(n=>`<button class="chip" data-s="uperson" data-n="${esc(n)}" aria-pressed="${u.leute.includes(n)}">${esc(n)}</button>`).join('')}</div>
+  <h2>Ausgeblendet</h2><p class="mute fine">Buchungen im Zeitraum, an denen nur diese Leute beteiligt sind. Haken weg = bleibt in den Stats.</p><div class="slist" id="ulist"></div>
+  <p class="uerr" id="uerr"></p><button class="btn wide" data-s="usave" style="margin-top:12px">Speichern</button><button class="btn ghost wide" data-s="sumclose" style="margin-top:8px">Abbrechen</button></div>`;
+  $('#app').appendChild(el);el._drin=new Set(u.drin||[]);uliste();
+  el.addEventListener('change',e=>{if(e.target.id==='uvon'||e.target.id==='ubis')uliste();if(e.target.name==='uin'){if(e.target.checked)el._drin.delete(e.target.value);else el._drin.add(e.target.value);}});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('open')));
+}
+function uliste(){
+  const el=$('#spsheet'),box=$('#ulist');if(!el||!box)return;
+  const u={von:$('#uvon').value,bis:$('#ubis').value,leute:[...document.querySelectorAll('#uleute [aria-pressed=true]')].map(x=>x.dataset.n)};
+  const l=sortE(SPDATA.entries.filter(e=>u.von&&u.bis&&nurUrlaub(e,u)));
+  box.innerHTML=l.map(e=>`<label class="row urow2"><input type="checkbox" name="uin" value="${esc(e.id)}" ${el._drin.has(e.id)?'':'checked'}><span class="grow">${esc(e.title)}<small>${tagK(e.date)} · ${esc(e.payer)}</small></span><b class="amount num">${eur(e.amount)}</b></label>`).join('')||'<div class="empty">Keine passenden Buchungen</div>';
 }
 function closeSum(){const el=$('#spsheet.peek');if(!el)return;el.classList.remove('open');setTimeout(()=>el.remove(),320);}
 const mfChip=()=>{if(!sp.mf)return '';const x=monthRows(sp.mf.y).r[sp.mf.i];return `<div class="mchip"><span>${MON[sp.mf.i]} ${sp.mf.y} · <b class="num">${eur(x?x.v:0)}</b></span><button data-s="mfoff" aria-label="Filter entfernen">✕</button></div>`;};
@@ -2196,6 +2237,11 @@ document.addEventListener('click',e=>{
   if(a==='person'){closePop();sp.p={name:m,t:'a'};sp.tab='person';anim='slide-r';render();moveBar();return;}
   if(a==='ptab'){sp.p.t=b.dataset.t;document.querySelectorAll('.seg [data-s=ptab]').forEach(x=>x.setAttribute('aria-selected',x===b));const body=$('#pbody');body.innerHTML=personBody();if(!reduced())body.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});return;}
   if(a==='csel'){const pk=b.closest('.pbox').dataset.pk,st=PIES[pk]||(PIES[pk]={});st.sel=st.sel===b.dataset.m?null:b.dataset.m;paintSel(pk);return;}
+  if(a==='uaus'){sp.uaus=!sp.uaus;b.setAttribute('aria-checked',!!sp.uaus);openSecs().forEach(c=>{if(c){drawPie('y'+c,true);drawMonths(c);}});drawPie('all',true);drawMonths(0);document.querySelectorAll('.yearbtn b').forEach(x=>{const y=+x.closest('.yearbtn').dataset.y;x.textContent=eur(monthRows(y).total);});return;}
+  if(a==='uset'){urlaubSheet();return;}
+  if(a==='usave'){const v=$('#uvon').value,bi=$('#ubis').value,l=[...document.querySelectorAll('#uleute [aria-pressed=true]')].map(x=>x.dataset.n);if(!v||!bi||v>bi||!l.length){$('#uerr').textContent=!l.length?'Wähle mindestens eine Person aus.':'Prüfe den Zeitraum.';return;}
+    const drin=[...document.querySelectorAll('#ulist input:not(:checked)')].map(x=>x.value);SPDATA.urlaub={von:v,bis:bi,leute:l,drin};spSave();closeSum();setTimeout(render,330);return;}
+  if(a==='uperson'){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');uliste();return;}
   if(a==='smode'){const k=b.dataset.k;if(sp.sm===k)return;sp.sm=k;document.querySelectorAll('.smode button').forEach(x=>x.setAttribute('aria-selected',x.dataset.k===k));$('.smode').dataset.k=k;openSecs().forEach(c=>{if(c)drawPie('y'+c,true);});drawPie('all',true);return;}
   if(a==='year'){const y=+b.dataset.y;sp.yopen=sp.yopen||{};sp.yopen[y]=!sp.yopen[y];if(!sp.yopen[y]&&sp.msel&&sp.msel.sec===y)sp.msel=null;b.setAttribute('aria-expanded',!!sp.yopen[y]);drawMonths(y);return;}
   if(a==='msel'){const sec=+b.dataset.sec,y=+b.dataset.y,i=+b.dataset.i;sp.msel=sp.msel&&sp.msel.sec===sec&&sp.msel.y===y&&sp.msel.i===i?null:{sec,y,i};paintMonth();return;}
@@ -2219,6 +2265,7 @@ document.addEventListener('click',e=>{
     closePop();let to=a==='nav'?b.dataset.nav:m,back=false;
     if(a==='nav'&&to==='s-over'&&sp.tab==='s-list'&&sp.from==='stats'){to='stats';back=true;}
     if(a==='nav'){sp.mf=null;sp.from=null;}
+    if(to==='stats'&&sp.tab!=='stats')sp.uaus=false;
     if(to!==sp.tab||sp.settle){anim=(to==='s-list'||back)?'slide-l':'slide-r';sp.tab=to;sp.settle=false;render();moveBar();}return;
   }
   if(a==='grp'){const d=b.dataset.d;sp.gopen=sp.gopen||{};sp.gopen[d]=!sp.gopen[d];const q=$('#spq');$('#splist').innerHTML=entryList(q?q.value:'');return;}
@@ -2309,10 +2356,10 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 
 /* ---------- Sp\it: Abgleich mit Firebase unter eigenem Code ---------- */
 const spStable=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v);
-const spMeta=()=>({id:'meta',name:SPDATA.name,members:SPDATA.members,former:SPDATA.former});
+const spMeta=()=>({id:'meta',name:SPDATA.name,members:SPDATA.members,former:SPDATA.former,...(SPDATA.urlaub?{urlaub:SPDATA.urlaub}:{})});
 const SPCOLLS={
   eintraege:[()=>SPDATA.entries,v=>{SPDATA.entries=v;}],
-  gruppe:[()=>[spMeta()],v=>{const m=v.find(x=>x.id==='meta');if(m){SPDATA.name=m.name||SPDATA.name;SPDATA.members=m.members||SPDATA.members;SPDATA.former=m.former||[];}}]
+  gruppe:[()=>[spMeta()],v=>{const m=v.find(x=>x.id==='meta');if(m){SPDATA.name=m.name||SPDATA.name;SPDATA.members=m.members||SPDATA.members;SPDATA.former=m.former||[];SPDATA.urlaub=m.urlaub||null;}}]
 };
 function spLocal(){try{localStorage.setItem('spit1',JSON.stringify({d:{name:SPDATA.name,members:SPDATA.members,former:SPDATA.former,entries:SPDATA.entries},base:SPS.base}));}catch(e){}}
 function spFlush(){
@@ -2398,7 +2445,7 @@ function spStart(){SPS.started=true;if(SPS.code)spConnect(SPS.code);addEventList
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 syncDate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDate();});setInterval(syncDate,60000);
 render();moveBar(true);try{start();}catch(e){console.error(e);}
-const QVER='quitt-v28';
+const QVER='quitt-v29';
 /* ---------- Quitt: Intro, Startmenü, Wechsel zwischen Klaus€ und Sp\it ---------- */
 const Q=(()=>{
 const g=id=>document.getElementById(id),qR=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
