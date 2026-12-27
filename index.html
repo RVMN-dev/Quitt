@@ -561,6 +561,7 @@ nav button .lbl{white-space:nowrap;display:block}nav button .lbl b{display:inlin
 .urange{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}.urange label{font-size:14px;color:var(--mute)}.urange input{margin-top:6px;width:100%;box-sizing:border-box}
 .urow2{gap:12px;cursor:pointer}.urow2 input{width:20px;height:20px;accent-color:#C50337;flex:none}.urow2 small{display:block;color:var(--mute);font-size:12.5px}
 .uerr{color:#ff6b8a;min-height:18px;margin:8px 0 0;font-size:14px}
+.ssum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:12px 4px 2px;padding:12px 16px;border-radius:18px;background:color-mix(in srgb,#C50337 16%,var(--card));border:1px solid color-mix(in srgb,#C50337 35%,transparent)}.ssum b{font-size:17px;font-weight:600;width:100%}.ssum span{color:var(--mute);font-size:14px}
 /* ---------- Quitt: Intro und Startmenü ---------- */
 #quitt{position:fixed;inset:0;z-index:50;background:#08080c;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 #quitt[hidden]{display:none}
@@ -1958,9 +1959,29 @@ function rowsHtml(list,eff,force){
   });
   return h?h+'</div>':'';
 }
+/* Zeitraum in der Suche: „24.9.-28.9.“, „24.-28.9.“, auch mit Jahr. Ohne Jahr gilt er in jedem Jahr. */
+const RNG=/^(\d{1,2})\.?(?:(\d{1,2})\.?)?(?:(\d{2,4})\.?)?[-–](\d{1,2})\.(\d{1,2})\.?(?:(\d{2,4}))?$/;
+function zeitraum(tok){
+  const m=tok.match(RNG);if(!m)return null;
+  const yy=v=>v?(v.length===2?2000+ +v:+v):0,d1=+m[1],m2=+m[5],m1=m[2]?+m[2]:m2,y2=yy(m[6]),y1=m[3]?yy(m[3]):y2;
+  if(!m1||!m2||m1>12||m2>12||!d1||!+m[4])return null;
+  const k=(y,mo,d)=>mo*100+d;
+  return e=>{const ey=+e.date.slice(0,4),v=k(0,+e.date.slice(5,7),+e.date.slice(8));
+    if(y1&&y2){const x=ey*1e4+v;return x>=y1*1e4+k(0,m1,d1)&&x<=y2*1e4+k(0,m2,+m[4]);}
+    const lo=k(0,m1,d1),hi=k(0,m2,+m[4]);return lo<=hi?v>=lo&&v<=hi:(v>=lo||v<=hi);};
+}
+/* Summe der Treffer: Ausgaben, eigener Anteil und Überweisungen getrennt */
+function summe(list){
+  const A=list.filter(e=>e.type==='a'),P=list.filter(e=>e.type==='pay'),ich=(typeof QD!=='undefined'&&QD.name()||'').toLowerCase();
+  const mein=A.reduce((q,e)=>{const k=Object.keys(e.shares).find(n=>n.toLowerCase()===ich);return q+(k?e.shares[k]:0);},0);
+  if(!A.length&&!P.length)return '';
+  return `<div class="ssum"><b class="num">${A.length} ${A.length===1?'Ausgabe':'Ausgaben'} · ${eur(A.reduce((q,e)=>q+e.amount,0))}</b>${ich&&A.length?`<span class="num">dein Anteil ${eur(mein)}</span>`:''}${P.length?`<span class="num">+ ${P.length} ${P.length===1?'Überweisung':'Überweisungen'} (${eur(P.reduce((q,e)=>q+e.amount,0))})</span>`:''}</div>`;
+}
 function entryList(q){
-  const t=q.toLowerCase().split(/\s+/).filter(Boolean),list=sortE(SPDATA.entries.filter(e=>{if(sp.mf&&!(e.type==='a'&&+e.date.slice(0,4)===sp.mf.y&&+e.date.slice(5,7)===sp.mf.i+1))return false;const h=hay(e);return t.every(x=>h.includes(x));}));
-  return rowsHtml(list,null,t.length>0)||`<div class="empty">${SPDATA.entries.length?'Nichts gefunden.':'Noch keine Einträge. Tippe unten auf „Neu“.'}</div>`;
+  const all=q.toLowerCase().split(/\s+/).filter(Boolean),zr=all.map(zeitraum).filter(Boolean),t=all.filter(x=>!zeitraum(x));
+  const list=sortE(SPDATA.entries.filter(e=>{if(sp.mf&&!(e.type==='a'&&+e.date.slice(0,4)===sp.mf.y&&+e.date.slice(5,7)===sp.mf.i+1))return false;if(!zr.every(f=>f(e)))return false;const h=hay(e);return t.every(x=>h.includes(x));}));
+  const aktiv=all.length>0||!!sp.mf;
+  return (aktiv?summe(list):'')+(rowsHtml(list,null,all.length>0)||`<div class="empty">${SPDATA.entries.length?'Nichts gefunden.':'Noch keine Einträge. Tippe unten auf „Neu“.'}</div>`);
 }
 function peek(id){
   const e=SPDATA.entries.find(x=>x.id===id);if(!e||$('#spsheet'))return;
@@ -2022,7 +2043,7 @@ function uliste(){
 }
 function closeSum(){const el=$('#spsheet.peek');if(!el)return;el.classList.remove('open');setTimeout(()=>el.remove(),320);}
 const mfChip=()=>{if(!sp.mf)return '';const x=monthRows(sp.mf.y).r[sp.mf.i];return `<div class="mchip"><span>${MON[sp.mf.i]} ${sp.mf.y} · <b class="num">${eur(x?x.v:0)}</b></span><button data-s="mfoff" aria-label="Filter entfernen">✕</button></div>`;};
-const entries=()=>`<h1>Ausgaben</h1>${mfChip()}<input class="sfield" id="spq" placeholder="Suchen: Titel, Name oder Datum" aria-label="Ausgaben suchen" autocomplete="off"><div id="splist">${entryList('')}</div>`;
+const entries=()=>`<h1>Ausgaben</h1>${mfChip()}<input class="sfield" id="spq" placeholder="Suchen: Titel, Name, Datum oder 24.-28.9." aria-label="Ausgaben suchen" autocomplete="off"><div id="splist">${entryList('')}</div>`;
 
 /* ----- Eingabe ----- */
 const NAMES={a:'Neue Ausgabe',pay:'Neue Überweisung'};
@@ -2447,7 +2468,7 @@ function spStart(){SPS.started=true;if(SPS.code)spConnect(SPS.code);addEventList
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 syncDate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDate();});setInterval(syncDate,60000);
 render();moveBar(true);try{start();}catch(e){console.error(e);}
-const QVER='quitt-v30';
+const QVER='quitt-v31';
 /* ---------- Quitt: Intro, Startmenü, Wechsel zwischen Klaus€ und Sp\it ---------- */
 const Q=(()=>{
 const g=id=>document.getElementById(id),qR=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
